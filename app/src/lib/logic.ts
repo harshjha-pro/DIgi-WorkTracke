@@ -1,6 +1,6 @@
 import { store } from './db'
 import { addDays, dow, isWeekend, parse, range, today, weekStart } from './dates'
-import type { Employee, LeaveRequest, OrgSettings, Project, StageDef, WorkEntry } from './types'
+import type { DailyCheckIn, Employee, LeaveRequest, OrgSettings, Project, StageDef, WorkEntry, WorkTask } from './types'
 
 export const DEFAULT_SETTINGS: OrgSettings = {
   id: 'org',
@@ -13,6 +13,7 @@ export const DEFAULT_SETTINGS: OrgSettings = {
   ticket_flag_days: 5,
   lock_reminder_hours: 24,
   show_weekend: false,
+  target_utilization: 75,
   updated_at: new Date(0).toISOString(),
 }
 
@@ -88,10 +89,43 @@ export function bandOf(pct: number) {
   return 'Normal'
 }
 export const HEALTH_COLORS: Record<Health, string> = {
-  'On Track': '#16a34a',
-  'At Risk': '#f59e0b',
-  'Over Budget': '#dc2626',
-  Completed: '#6366f1',
+  'On Track': '#059669',
+  'At Risk': '#D97706',
+  'Over Budget': '#E11D48',
+  Completed: '#2563EB',
+}
+
+/** Hamilton / largest-remainder rounding so percentages sum to exactly 100. */
+export function largestRemainderPct(values: number[]): number[] {
+  const total = values.reduce((a, b) => a + b, 0)
+  if (total <= 0) return values.map(() => 0)
+  const raw = values.map((v, idx) => {
+    const exact = (v / total) * 100
+    const floor = Math.floor(exact)
+    return { idx, floor, rem: exact - floor }
+  })
+  let deficit = 100 - raw.reduce((a, x) => a + x.floor, 0)
+  const byRem = [...raw].sort((a, b) => b.rem - a.rem || a.idx - b.idx)
+  for (let i = 0; i < deficit && i < byRem.length; i++) byRem[i].floor += 1
+  return raw.sort((a, b) => a.idx - b.idx).map((x) => x.floor)
+}
+
+export function checkInOn(empId: string, date = today()): DailyCheckIn | undefined {
+  return store.all('checkins').find((c) => c.employee_id === empId && c.date === date)
+}
+
+export function tasksForProject(projectId: string): WorkTask[] {
+  return store.all('tasks').filter((t) => t.project_id === projectId).sort((a, b) => a.code.localeCompare(b.code))
+}
+
+export function isBillableProject(projectId: string | null): boolean {
+  if (!projectId) return false
+  const p = store.get('projects', projectId)
+  return p ? p.billable !== false : false
+}
+
+export function utilizationTarget(): number {
+  return settings().target_utilization ?? 75
 }
 
 export function assignedProjects(empId: string): Project[] {

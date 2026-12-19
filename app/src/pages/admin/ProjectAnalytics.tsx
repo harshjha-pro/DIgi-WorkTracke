@@ -48,11 +48,11 @@ export default function ProjectAnalytics() {
         <Button size="sm" variant="outline" icon={<Download size={14} />} onClick={() => exportPdf(`${p.code}-analytics`, `${p.code} — ${p.name}`, `Allocated ${p.allocated_hours}h · Used ${usedAll}h · ${health}`, cols, rows, (doc, y) => { doc.setFontSize(10); doc.setTextColor(30, 30, 30); byStage.forEach((s, i) => doc.text(`${s.label}: ${s.value}h`, 40 + (i % 3) * 170, y + Math.floor(i / 3) * 14)); return y + Math.ceil(byStage.length / 3) * 14 + 10 })}>PDF</Button>
       </>}>
       <div className="mb-4 flex flex-wrap gap-2">
-        <Select value={pid} onChange={(e) => setSp({ p: e.target.value })} className="max-w-xs">
+        <Select aria-label="Select project" value={pid} onChange={(e) => setSp({ p: e.target.value })} className="max-w-xs">
           {projects.map((x) => <option key={x.id} value={x.id}>{x.code} — {x.name}{x.status === 'archived' ? ' (archived)' : ''}</option>)}
         </Select>
-        <Input type="date" className="w-[150px]" value={from} onChange={(e) => setFrom(e.target.value)} title="From (blank = project lifetime)" />
-        <Input type="date" className="w-[150px]" value={to} onChange={(e) => setTo(e.target.value)} title="To" />
+        <Input aria-label="From date" type="date" className="w-[150px]" value={from} onChange={(e) => setFrom(e.target.value)} title="From (blank = project lifetime)" />
+        <Input aria-label="To date" type="date" className="w-[150px]" value={to} onChange={(e) => setTo(e.target.value)} title="To" />
         {(from || to) && <Button size="sm" variant="ghost" onClick={() => { setFrom(''); setTo('') }}>Lifetime</Button>}
       </div>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">

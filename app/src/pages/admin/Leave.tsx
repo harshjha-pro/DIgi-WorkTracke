@@ -59,19 +59,19 @@ export default function LeaveAdmin() {
             <b>{fmtMonth(month)}</b>
             <button onClick={() => setMonth(addMonths(month, 1))} className="rounded-lg px-2 hover:bg-bg">›</button>
           </div>
-          <div className="grid grid-cols-7 gap-1 text-center text-[10px] text-muted">{DOW_SHORT.map((d) => <div key={d}>{d}</div>)}</div>
+          <div className="grid grid-cols-7 gap-1 text-center text-xs text-[var(--muted)]">{DOW_SHORT.map((d) => <div key={d}>{d}</div>)}</div>
           <div className="mt-1 grid grid-cols-7 gap-1">
             {cells.map((d) => {
               const ls = onDay(d)
               return (
                 <div key={d} title={ls.map((l) => empName(l.employee_id)).join(', ')}
-                  className={`flex aspect-square flex-col items-center justify-center rounded-lg text-xs ${d.slice(0, 7) !== month.slice(0, 7) ? 'opacity-30' : ''} ${ls.length ? 'bg-blue-100 font-bold text-blue-800' : ''} ${d === today() ? 'ring-1 ring-navy' : ''}`}>
-                  {Number(d.slice(8))}{ls.length > 0 && <span className="text-[8px]">{ls.length}</span>}
+                  className={`flex aspect-square flex-col items-center justify-center rounded-lg text-xs ${d.slice(0, 7) !== month.slice(0, 7) ? 'opacity-30' : ''} ${ls.length ? 'bg-[var(--medium-bg)] font-semibold text-[var(--medium-fg)]' : ''} ${d === today() ? 'ring-1 ring-[var(--ink-soft)]' : ''}`}>
+                  {Number(d.slice(8))}{ls.length > 0 && <span className="text-xs leading-none">{ls.length}</span>}
                 </div>
               )
             })}
           </div>
-          <p className="mt-2 text-[11px] text-muted">Approved leave per day. Hover a day to see who.</p>
+          <p className="mt-2 text-xs text-[var(--muted)]">Approved leave per day. Hover a day to see who.</p>
         </Card>
       </div>
       {act && (

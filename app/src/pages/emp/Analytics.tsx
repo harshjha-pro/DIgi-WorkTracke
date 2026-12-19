@@ -54,7 +54,7 @@ export default function EmpAnalytics() {
         <Card className="border-brand-100 bg-brand-50">
           <div className="flex items-start gap-3">
             <Lightbulb className="mt-0.5 text-brand" size={20} />
-            <div className="space-y-1 text-sm text-[#1f3a8a]">
+            <div className="space-y-1 text-sm text-[var(--ink)]">
               <b>Insight</b>
               <p>{insight ?? 'Log some work to see insights here.'}</p>
               {consistent && <p>You've maintained consistent work hours over the last {weekly.length} weeks.</p>}

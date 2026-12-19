@@ -19,7 +19,7 @@ export function MonthCalendar({ emp, month, onMonth, onDay }: { emp: Employee; m
         <b className="text-[15px]">{fmtMonth(month)}</b>
         <button onClick={() => onMonth(addMonths(month, 1))} className="rounded-lg p-2 hover:bg-bg" aria-label="Next month"><ChevronRight size={18} /></button>
       </div>
-      <div className="grid grid-cols-7 px-2 text-center text-[11px] font-semibold text-muted">{DOW_SHORT.map((d) => <div key={d} className="py-1">{d}</div>)}</div>
+      <div className="grid grid-cols-7 px-2 text-center text-xs font-semibold text-muted">{DOW_SHORT.map((d) => <div key={d} className="py-1">{d}</div>)}</div>
       <div className="grid grid-cols-7 gap-1 p-2">
         {cells.map((d) => {
           const out = d.slice(0, 7) !== month.slice(0, 7)
@@ -28,27 +28,27 @@ export function MonthCalendar({ emp, month, onMonth, onDay }: { emp: Employee; m
           const h = sumH(entriesOn(emp.id, d))
           return (
             <button key={d} onClick={() => onDay(d)} disabled={d < emp.join_date}
-              className={cx('relative flex aspect-square flex-col items-center justify-center rounded-xl text-sm font-semibold transition disabled:cursor-default disabled:text-[#d0d5e2]',
+              className={cx('relative flex aspect-square flex-col items-center justify-center rounded-[12px] text-[14px] font-medium transition disabled:cursor-default disabled:opacity-35',
                 out && 'opacity-40',
-                st === 'logged' && 'bg-emerald-50 text-emerald-800',
-                st === 'missing' && 'bg-amber-50 text-amber-800',
-                st === 'leave' && 'bg-blue-100 text-blue-800',
-                d === t && 'ring-2 ring-navy',
-                st === 'future' || st === 'neutral' ? 'hover:bg-bg' : '')}>
+                st === 'logged' && 'bg-[var(--high-bg)] text-[var(--high-fg)]',
+                st === 'missing' && 'bg-[var(--low-bg)] text-[var(--low-fg)]',
+                st === 'leave' && 'bg-[var(--medium-bg)] text-[var(--medium-fg)]',
+                d === t && 'ring-2 ring-[var(--ink-soft)]',
+                st === 'future' || st === 'neutral' ? 'hover:bg-[var(--tile)]' : '')}>
               {Number(d.slice(8))}
-              {st === 'logged' && <span className="text-[9px] font-medium leading-none">{fmtH(h)}</span>}
-              {st === 'missing' && <span className="mt-0.5 h-1.5 w-1.5 rounded-full bg-amber-400" />}
-              {st === 'leave' && <span className="text-[9px] font-medium leading-none">Leave</span>}
-              {locked && <Lock size={9} className="absolute right-1 top-1 text-slate-400" />}
+              {st === 'logged' && <span className="text-xs font-medium leading-none">{fmtH(h)}</span>}
+              {st === 'missing' && <span className="mt-0.5 h-1.5 w-1.5 rounded-full bg-[var(--low-fg)]" />}
+              {st === 'leave' && <span className="text-xs font-medium leading-none">Leave</span>}
+              {locked && <Lock size={9} className="absolute right-1 top-1 text-[var(--muted-2)]" />}
             </button>
           )
         })}
       </div>
-      <div className="flex flex-wrap gap-x-4 gap-y-1.5 border-t border-line px-4 py-3 text-xs">
-        <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-emerald-200" /> Logged</span>
-        <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-amber-200" /> Partial / Missing</span>
-        <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-blue-200" /> Leave</span>
-        <span className="flex items-center gap-1.5"><Lock size={12} className="text-slate-500" /> Locked</span>
+      <div className="flex flex-wrap gap-x-4 gap-y-1.5 border-t border-[var(--border-soft)] px-4 py-3 text-[12px] text-[var(--muted)]">
+        <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-[var(--high-bg)]" /> Logged</span>
+        <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-[var(--low-bg)]" /> Partial / Missing</span>
+        <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-[var(--medium-bg)]" /> Leave</span>
+        <span className="flex items-center gap-1.5"><Lock size={12} className="text-[var(--muted-2)]" /> Locked</span>
       </div>
     </Card>
   )

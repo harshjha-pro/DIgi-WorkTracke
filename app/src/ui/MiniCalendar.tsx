@@ -16,7 +16,7 @@ export function MiniCalendar({ selected, onToggle, disabled }: { selected: strin
         <b className="text-sm">{fmtMonth(m)}</b>
         <button type="button" onClick={() => setM(addMonths(m, 1))} className="rounded-lg p-1.5 hover:bg-bg"><ChevronRight size={16} /></button>
       </div>
-      <div className="grid grid-cols-7 gap-1 text-center text-[11px] text-muted">{DOW_SHORT.map((d) => <div key={d}>{d.slice(0, 2)}</div>)}</div>
+      <div className="grid grid-cols-7 gap-1 text-center text-xs text-muted">{DOW_SHORT.map((d) => <div key={d}>{d.slice(0, 2)}</div>)}</div>
       <div className="mt-1 grid grid-cols-7 gap-1">
         {cells.map((d) => {
           const out = d.slice(0, 7) !== m.slice(0, 7)
@@ -24,7 +24,7 @@ export function MiniCalendar({ selected, onToggle, disabled }: { selected: strin
           const on = selected.includes(d)
           return (
             <button type="button" key={d} disabled={dis} onClick={() => onToggle(d)}
-              className={cx('h-9 rounded-lg text-sm font-medium transition disabled:cursor-not-allowed disabled:text-[#c3c9d8]', on ? 'bg-navy text-white' : 'hover:bg-brand-50', out && !on && 'text-[#b5bccd]', d === today() && !on && 'ring-1 ring-brand')}>
+              className={cx('h-9 rounded-[10px] text-[14px] font-medium transition disabled:cursor-not-allowed disabled:opacity-35', on ? 'bg-[var(--ink-soft)] text-[var(--ink-on-action)]' : 'hover:bg-[var(--tile)]', out && !on && 'text-[var(--muted-2)]', d === today() && !on && 'ring-1 ring-[var(--lilac-500)]')}>
               {Number(d.slice(8))}
             </button>
           )

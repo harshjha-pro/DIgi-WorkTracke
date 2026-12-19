@@ -4,7 +4,7 @@ import { store } from './db'
 import { addDays, isWeekend, today, weekStart } from './dates'
 import { DEFAULT_SETTINGS } from './logic'
 import type {
-  Applause, Assignment, Employee, Faq, LeaveRequest, Project, StageTemplate, Ticket, TicketMessage, WorkEntry,
+  Applause, Assignment, DailyCheckIn, Employee, Faq, LeaveRequest, Project, StageTemplate, Ticket, TicketMessage, WorkEntry, WorkTask,
 } from './types'
 
 function rng(seed: number) {
@@ -50,17 +50,20 @@ export function seed() {
   employees[8].join_date = addDays(t, -2)
   store.upsertMany('employees', employees)
 
-  const proj = (id: string, code: string, name: string, type: string, tpl: string, alloc: number, start: number, end: number, desc: string): Project => ({
-    id, code, name, description: desc, project_type: type, template_id: tpl, allocated_hours: alloc,
+  const proj = (
+    id: string, code: string, name: string, type: string, tpl: string, alloc: number, start: number, end: number, desc: string,
+    client_name = 'Digifluence Client', billable = true,
+  ): Project => ({
+    id, code, name, client_name, billable, description: desc, project_type: type, template_id: tpl, allocated_hours: alloc,
     start_date: addDays(ws, start), end_date: addDays(ws, end), status: 'active', stage_days: {}, archived_at: null, report: null, created_at: now,
   })
   const projects: Project[] = [
-    proj('seed-p-24', 'DF-024', 'E-commerce Website', 'Development', 'tpl-default', 400, -70, 40, 'Build a modern e-commerce platform.'),
-    proj('seed-p-31', 'DF-031', 'SEO Campaign', 'SEO', 'tpl-seo', 160, -60, 10, 'Organic growth campaign for the client.'),
-    proj('seed-p-45', 'DF-045', 'Mobile Application', 'App Development', 'tpl-app', 220, -65, 25, 'Cross-platform mobile app.'),
-    proj('seed-p-47', 'DF-047', 'Brand Redesign', 'Design', 'tpl-design', 120, -30, 20, 'Refresh of brand identity.'),
-    proj('seed-p-49', 'DF-049', 'Marketing Automation', 'Marketing', 'tpl-mkt', 100, -20, 45, 'Email and CRM automation.'),
-    proj('seed-p-52', 'DF-052', 'Analytics Dashboard', 'Development', 'tpl-default', 80, 7, 60, 'Internal analytics dashboard.'),
+    proj('seed-p-24', 'DF-024', 'E-commerce Website', 'Development', 'tpl-default', 400, -70, 40, 'Build a modern e-commerce platform.', 'Brookstone Retail', true),
+    proj('seed-p-31', 'DF-031', 'SEO Campaign', 'SEO', 'tpl-seo', 160, -60, 10, 'Organic growth campaign for the client.', 'Apex Realty', true),
+    proj('seed-p-45', 'DF-045', 'Mobile Application', 'App Development', 'tpl-app', 220, -65, 25, 'Cross-platform mobile app.', 'NovaPay Fintech', true),
+    proj('seed-p-47', 'DF-047', 'Brand Redesign', 'Design', 'tpl-design', 120, -30, 20, 'Refresh of brand identity.', 'Verve Wellness', true),
+    proj('seed-p-49', 'DF-049', 'Marketing Automation', 'Marketing', 'tpl-mkt', 100, -20, 45, 'Email and CRM automation.', 'Solara Energy', true),
+    proj('seed-p-52', 'DF-052', 'Analytics Dashboard', 'Development', 'tpl-default', 80, 7, 60, 'Internal analytics dashboard.', 'Digifluence Internal', false),
   ]
   store.upsertMany('projects', projects)
 
@@ -104,11 +107,17 @@ export function seed() {
         left -= hrs
         const stages = stageMap[p]
         const st = stages[Math.min(stages.length - 1, Math.floor(((d > addDays(ws, -35) ? 0.5 : 0) + r() * 0.6) * stages.length))]
+        const deliv = r() < 0.25 ? deliver[Math.floor(r() * deliver.length)] : ''
+        const demoUrls = [
+          'https://www.figma.com/design/df-ops-preview',
+          'https://github.com/digifluence/client-builds/pull/42',
+          'https://staging.digifluence.app/release-notes',
+        ]
         entries.push({
           id: `seed-e-${n++}`, employee_id: e.id, date: d, project_id: p, category: null, stage: st,
           hours: Math.min(8, Math.max(0.25, hrs)), description: r() < 0.6 ? chips[Math.floor(r() * chips.length)] : '',
           location: e.default_location === 'Office' && r() < 0.2 ? 'Work From Home' : e.default_location,
-          deliverable: r() < 0.25 ? deliver[Math.floor(r() * deliver.length)] : '', stage_completed: r() < 0.04,
+          deliverable: deliv, deliverable_url: deliv ? demoUrls[n % demoUrls.length] : '', stage_completed: r() < 0.04,
           created_at: now, updated_at: now, updated_by: e.id, updated_by_name: e.name, updated_by_role: 'employee',
         })
         if (left <= 0) break
@@ -190,4 +199,135 @@ export function seed() {
     ap(4, 2, 'Going the extra mile on SEO!', 'Client Champion', 5),
     ap(5, 4, 'Great teamwork on the mobile app launch.', 'Team Player', 9),
   ])
+
+  const checkins: DailyCheckIn[] = [
+    {
+      id: `ci_seed-emp-1_${t}`, employee_id: 'seed-emp-1', date: t, project_id: 'seed-p-24', stage: 'Development',
+      mode: 'Office', focus: 'Finalizing checkout webhook validation & responsive cart drawer.', blocker: '', updated_at: now,
+    },
+    {
+      id: `ci_seed-emp-2_${t}`, employee_id: 'seed-emp-2', date: t, project_id: 'seed-p-31', stage: 'On-page',
+      mode: 'Work From Home', focus: 'Publishing technical schema audit updates for 18 landing pages.', blocker: '', updated_at: now,
+    },
+    {
+      id: `ci_seed-emp-3_${t}`, employee_id: 'seed-emp-3', date: t, project_id: 'seed-p-45', stage: 'Testing',
+      mode: 'Office', focus: 'End-to-end iOS TestFlight payment QA pass.', blocker: 'Waiting on client sandbox webhook secret.', updated_at: now,
+    },
+    {
+      id: `ci_seed-emp-4_${t}`, employee_id: 'seed-emp-4', date: t, project_id: 'seed-p-49', stage: 'Content',
+      mode: 'Office', focus: 'Drafting 4-step lifecycle drip sequences in HubSpot.', blocker: '', updated_at: now,
+    },
+  ]
+  store.upsertMany('checkins', checkins)
+
+  const task = (
+    num: number, projId: string, stage: string, title: string, desc: string,
+    status: WorkTask['status'], priority: WorkTask['priority'], assigneeNum: number | null, dueOffset: number,
+  ): WorkTask => ({
+    id: `seed-tsk-${num}`, code: `TSK-${100 + num}`, project_id: projId, stage, title, description: desc, status, priority,
+    assignee_id: assigneeNum ? `seed-emp-${assigneeNum}` : null, due_date: addDays(t, dueOffset), created_at: now, updated_at: now,
+  })
+  store.upsertMany('tasks', [
+    task(1, 'seed-p-24', 'Development', 'Stripe multi-currency checkout', 'Handle AED and USD settlement intents cleanly.', 'in_progress', 'High', 1, 2),
+    task(2, 'seed-p-24', 'Testing', 'Cart drawer keyboard accessibility', 'Verify Esc close and focus trap on mobile.', 'in_review', 'Medium', 3, 1),
+    task(3, 'seed-p-24', 'Review', 'Staging sign-off deck', 'Prepare walkthrough video and QA checklist.', 'client_review', 'High', 2, 3),
+    task(4, 'seed-p-24', 'Design', 'Product detail sticky summary', 'Sticky pricing & variant rail on desktop.', 'done', 'Medium', 4, -2),
+    task(5, 'seed-p-24', 'Development', 'Order confirmation email template', 'Responsive MJML transactional template.', 'todo', 'Low', 1, 5),
+    task(6, 'seed-p-31', 'On-page', 'Core Web Vitals CLS audit', 'Eliminate layout shift on blog hero banners.', 'in_progress', 'High', 2, 1),
+    task(7, 'seed-p-31', 'Keyword Research', 'Q1 competitor gap clustering', 'Group 120 high-intent commercial keywords.', 'done', 'Medium', 5, -3),
+    task(8, 'seed-p-31', 'Off-page', 'Digital PR outreach list', 'Shortlist 25 GCC property publications.', 'todo', 'Medium', 2, 4),
+    task(9, 'seed-p-45', 'Testing', 'Biometric FaceID re-auth edge cases', 'Verify fallback PIN modal after 3 failed scans.', 'in_review', 'High', 3, 1),
+    task(10, 'seed-p-45', 'Development', 'Offline queue retry backoff', 'Exponential retry when mobile drops connectivity.', 'in_progress', 'High', 1, 2),
+    task(11, 'seed-p-45', 'UI/UX', 'Push notification preference sheet', 'Granular alerts toggle per transaction type.', 'client_review', 'Medium', 6, 3),
+    task(12, 'seed-p-47', 'Revision', 'Primary wordmark optical kerning', 'Tighten tracking on 16px favicon scale.', 'client_review', 'High', 2, 1),
+    task(13, 'seed-p-47', 'Concepts', 'Brand typography specimen PDF', 'Lock display/body scale and dark mode contrast.', 'done', 'Medium', 6, -4),
+    task(14, 'seed-p-49', 'Content', 'Lead scoring automation rules', 'Score demo requests + whitepaper downloads.', 'in_progress', 'Medium', 4, 3),
+  ])
+  localStorage.setItem('wt-ops-v2', '1')
+  localStorage.setItem('wt-ops-v3', '1')
+}
+
+/** Backfills new Phase 1 & 2 demo data onto existing pre-upgrade local stores without disturbing entries. */
+export function ensureOpsSeeded() {
+  if (localStorage.getItem('wt-ops-v3')) return
+  const t = today()
+  const entries = store.all('entries')
+  const newestDate = entries.reduce((m, e) => (e.date > m ? e.date : m), '')
+  const onlyDemoEntries = entries.length === 0 || entries.every((e) => e.id.startsWith('seed-'))
+  if (!localStorage.getItem('wt-cloud') && onlyDemoEntries && (!newestDate || newestDate < addDays(t, -3))) {
+    for (const e of entries) store.remove('entries', e.id)
+    for (const c of store.all('checkins')) if (c.id.startsWith('ci_seed-')) store.remove('checkins', c.id)
+    seed()
+    localStorage.setItem('wt-ops-v3', '1')
+    return
+  }
+  if (localStorage.getItem('wt-ops-v2')) {
+    localStorage.setItem('wt-ops-v3', '1')
+    return
+  }
+  const projects = store.all('projects')
+  if (!projects.length) return
+  const now = new Date().toISOString()
+
+  const clientMeta: Record<string, { client_name: string; billable: boolean }> = {
+    'seed-p-24': { client_name: 'Brookstone Retail', billable: true },
+    'seed-p-31': { client_name: 'Apex Realty', billable: true },
+    'seed-p-45': { client_name: 'NovaPay Fintech', billable: true },
+    'seed-p-47': { client_name: 'Verve Wellness', billable: true },
+    'seed-p-49': { client_name: 'Solara Energy', billable: true },
+    'seed-p-52': { client_name: 'Digifluence Internal', billable: false },
+  }
+  const patchedProjects = projects
+    .filter((p) => clientMeta[p.id] && (!p.client_name || p.billable === undefined))
+    .map((p) => ({ ...p, ...clientMeta[p.id] }))
+  if (patchedProjects.length) store.upsertMany('projects', patchedProjects)
+
+  if (store.all('checkins').length === 0 && store.get('employees', 'seed-emp-1')) {
+    store.upsertMany('checkins', [
+      {
+        id: `ci_seed-emp-1_${t}`, employee_id: 'seed-emp-1', date: t, project_id: 'seed-p-24', stage: 'Development',
+        mode: 'Office', focus: 'Finalizing checkout webhook validation & responsive cart drawer.', blocker: '', updated_at: now,
+      },
+      {
+        id: `ci_seed-emp-2_${t}`, employee_id: 'seed-emp-2', date: t, project_id: 'seed-p-31', stage: 'On-page',
+        mode: 'Work From Home', focus: 'Publishing technical schema audit updates for 18 landing pages.', blocker: '', updated_at: now,
+      },
+      {
+        id: `ci_seed-emp-3_${t}`, employee_id: 'seed-emp-3', date: t, project_id: 'seed-p-45', stage: 'Testing',
+        mode: 'Office', focus: 'End-to-end iOS TestFlight payment QA pass.', blocker: 'Waiting on client sandbox webhook secret.', updated_at: now,
+      },
+      {
+        id: `ci_seed-emp-4_${t}`, employee_id: 'seed-emp-4', date: t, project_id: 'seed-p-49', stage: 'Content',
+        mode: 'Office', focus: 'Drafting 4-step lifecycle drip sequences in HubSpot.', blocker: '', updated_at: now,
+      },
+    ])
+  }
+
+  if (store.all('tasks').length === 0 && store.get('projects', 'seed-p-24')) {
+    const task = (
+      num: number, projId: string, stage: string, title: string, desc: string,
+      status: WorkTask['status'], priority: WorkTask['priority'], assigneeNum: number | null, dueOffset: number,
+    ): WorkTask => ({
+      id: `seed-tsk-${num}`, code: `TSK-${100 + num}`, project_id: projId, stage, title, description: desc, status, priority,
+      assignee_id: assigneeNum ? `seed-emp-${assigneeNum}` : null, due_date: addDays(t, dueOffset), created_at: now, updated_at: now,
+    })
+    store.upsertMany('tasks', [
+      task(1, 'seed-p-24', 'Development', 'Stripe multi-currency checkout', 'Handle AED and USD settlement intents cleanly.', 'in_progress', 'High', 1, 2),
+      task(2, 'seed-p-24', 'Testing', 'Cart drawer keyboard accessibility', 'Verify Esc close and focus trap on mobile.', 'in_review', 'Medium', 3, 1),
+      task(3, 'seed-p-24', 'Review', 'Staging sign-off deck', 'Prepare walkthrough video and QA checklist.', 'client_review', 'High', 2, 3),
+      task(4, 'seed-p-24', 'Design', 'Product detail sticky summary', 'Sticky pricing & variant rail on desktop.', 'done', 'Medium', 4, -2),
+      task(5, 'seed-p-24', 'Development', 'Order confirmation email template', 'Responsive MJML transactional template.', 'todo', 'Low', 1, 5),
+      task(6, 'seed-p-31', 'On-page', 'Core Web Vitals CLS audit', 'Eliminate layout shift on blog hero banners.', 'in_progress', 'High', 2, 1),
+      task(7, 'seed-p-31', 'Keyword Research', 'Q1 competitor gap clustering', 'Group 120 high-intent commercial keywords.', 'done', 'Medium', 5, -3),
+      task(8, 'seed-p-31', 'Off-page', 'Digital PR outreach list', 'Shortlist 25 GCC property publications.', 'todo', 'Medium', 2, 4),
+      task(9, 'seed-p-45', 'Testing', 'Biometric FaceID re-auth edge cases', 'Verify fallback PIN modal after 3 failed scans.', 'in_review', 'High', 3, 1),
+      task(10, 'seed-p-45', 'Development', 'Offline queue retry backoff', 'Exponential retry when mobile drops connectivity.', 'in_progress', 'High', 1, 2),
+      task(11, 'seed-p-45', 'UI/UX', 'Push notification preference sheet', 'Granular alerts toggle per transaction type.', 'client_review', 'Medium', 6, 3),
+      task(12, 'seed-p-47', 'Revision', 'Primary wordmark optical kerning', 'Tighten tracking on 16px favicon scale.', 'client_review', 'High', 2, 1),
+      task(13, 'seed-p-47', 'Concepts', 'Brand typography specimen PDF', 'Lock display/body scale and dark mode contrast.', 'done', 'Medium', 6, -4),
+      task(14, 'seed-p-49', 'Content', 'Lead scoring automation rules', 'Score demo requests + whitepaper downloads.', 'in_progress', 'Medium', 4, 3),
+    ])
+  }
+  localStorage.setItem('wt-ops-v2', '1')
+  localStorage.setItem('wt-ops-v3', '1')
 }

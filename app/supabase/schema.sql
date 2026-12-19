@@ -42,6 +42,8 @@ create table if not exists projects (
   id text primary key,
   code text not null,
   name text not null,
+  client_name text not null default '',
+  billable boolean not null default true,
   description text not null default '',
   project_type text not null default '',
   template_id text not null,
@@ -54,6 +56,8 @@ create table if not exists projects (
   report jsonb,
   created_at timestamptz not null default now()
 );
+alter table projects add column if not exists client_name text not null default '';
+alter table projects add column if not exists billable boolean not null default true;
 
 create table if not exists assignments (
   id text primary key,
@@ -73,6 +77,7 @@ create table if not exists entries (
   description text not null default '',
   location text not null default '',
   deliverable text not null default '',
+  deliverable_url text not null default '',
   stage_completed boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -80,6 +85,8 @@ create table if not exists entries (
   updated_by_name text,
   updated_by_role text
 );
+alter table entries add column if not exists deliverable_url text not null default '';
+alter table settings add column if not exists target_utilization integer not null default 75;
 create index if not exists entries_emp_date on entries (employee_id, date);
 create index if not exists entries_project on entries (project_id);
 
@@ -143,7 +150,34 @@ create table if not exists ticket_messages (
   created_at timestamptz not null default now()
 );
 
-create table if not exists faqs (
+create table if not exists checkins (
+  id text primary key,
+  employee_id text not null,
+  date date not null,
+  project_id text,
+  stage text,
+  mode text not null default 'Office',
+  focus text not null default '',
+  blocker text not null default '',
+  updated_at timestamptz not null default now()
+);
+create index if not exists checkins_emp_date on checkins (employee_id, date);
+
+create table if not exists tasks (
+  id text primary key,
+  code text not null,
+  project_id text not null,
+  stage text not null default '',
+  title text not null,
+  description text not null default '',
+  status text not null check (status in ('todo','in_progress','in_review','client_review','done')),
+  priority text not null default 'Medium' check (priority in ('Low','Medium','High')),
+  assignee_id text,
+  due_date date,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists tasks_project on tasks (project_id);
   id text primary key,
   category text not null,
   question text not null,
@@ -210,7 +244,7 @@ create trigger applause_immutable before update or delete on applause for each r
 do $$
 declare t text;
 begin
-  foreach t in array array['settings','employees','templates','projects','assignments','entries','leaves','corrections',
+  foreach t in array array['settings','employees','templates','projects','assignments','entries','checkins','tasks','leaves','corrections',
     'tickets','ticket_messages','faqs','applause','notifications','audit','cutoff_extensions'] loop
     execute format('alter table %I enable row level security', t);
     execute format('drop policy if exists pilot_all on %I', t);

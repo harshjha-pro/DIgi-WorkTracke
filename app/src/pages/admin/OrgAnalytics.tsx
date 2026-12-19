@@ -5,7 +5,7 @@ import { Button, Card, Page, Select, Stat, Tabs, useStore } from '../../ui/kit'
 import { DonutCard, HBars, LineChart } from '../../ui/charts'
 import { RangePicker, presetRange, type Preset } from '../../ui/RangePicker'
 import { addDays, fmtDate, fmtMonthShort, range, weekStart, isWeekend } from '../../lib/dates'
-import { empName, fmtH, hoursByKey, projectLabel, settings, sumH } from '../../lib/logic'
+import { empName, fmtH, hoursByKey, isBillableProject, projectLabel, settings, sumH, utilizationTarget } from '../../lib/logic'
 import { exportCsv, exportPdf, type Col } from '../../lib/export'
 import type { WorkEntry } from '../../lib/types'
 
@@ -26,6 +26,9 @@ export default function OrgAnalytics() {
   const es = store.all('entries').filter((e) => e.date >= from && e.date <= to && (!emp || e.employee_id === emp) && (!proj || e.project_id === proj) && (!loc || e.location === loc) && (!stage || e.stage === stage))
   const total = sumH(es)
   const projectH = sumH(es.filter((e) => e.project_id))
+  const billableH = sumH(es.filter((e) => isBillableProject(e.project_id)))
+  const nonBillableH = +Math.max(0, total - billableH).toFixed(2)
+  const targetUtil = utilizationTarget()
   const internalH = sumH(es.filter((e) => !e.project_id))
   const leaves = store.all('leaves').filter((l) => l.status === 'Approved' && (!emp || l.employee_id === emp))
   const leaveTaken = leaves.reduce((a, l) => a + (l.type === 'Half Day' ? (l.start_date >= from && l.start_date <= to ? 0.5 : 0) : range(l.start_date, l.end_date).filter((d) => d >= from && d <= to && !isWeekend(d)).length), 0)
@@ -57,10 +60,10 @@ export default function OrgAnalytics() {
       <Card className="mb-4 space-y-2">
         <RangePicker preset={preset} onPreset={setPreset} from={cf || from} to={ct || to} onFrom={setCf} onTo={setCt} options={['week', 'month', 'last8', '3m', 'quarter', 'custom']} />
         <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-          <Select value={emp} onChange={(e) => setEmp(e.target.value)}><option value="">All employees</option>{employees.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}</Select>
-          <Select value={proj} onChange={(e) => setProj(e.target.value)}><option value="">All projects</option>{store.all('projects').map((p) => <option key={p.id} value={p.id}>{p.code} — {p.name}</option>)}</Select>
-          <Select value={loc} onChange={(e) => setLoc(e.target.value)}><option value="">All locations</option>{settings().locations.map((l) => <option key={l}>{l}</option>)}</Select>
-          <Select value={stage} onChange={(e) => setStage(e.target.value)}><option value="">All stages</option>{stages.map((s) => <option key={s}>{s}</option>)}</Select>
+          <Select aria-label="Filter by employee" value={emp} onChange={(e) => setEmp(e.target.value)}><option value="">All employees</option>{employees.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}</Select>
+          <Select aria-label="Filter by project" value={proj} onChange={(e) => setProj(e.target.value)}><option value="">All projects</option>{store.all('projects').map((p) => <option key={p.id} value={p.id}>{p.code} — {p.name}</option>)}</Select>
+          <Select aria-label="Filter by location" value={loc} onChange={(e) => setLoc(e.target.value)}><option value="">All locations</option>{settings().locations.map((l) => <option key={l}>{l}</option>)}</Select>
+          <Select aria-label="Filter by stage" value={stage} onChange={(e) => setStage(e.target.value)}><option value="">All stages</option>{stages.map((s) => <option key={s}>{s}</option>)}</Select>
         </div>
       </Card>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -70,12 +73,13 @@ export default function OrgAnalytics() {
         <Stat icon={<Plane size={18} />} value={`${leaveTaken}d`} label="Leave Taken" tone="violet" />
         <Stat icon={<FolderKanban size={18} />} value={projectsHandled} label="Projects Handled" tone="green" />
         <Stat icon={<Users size={18} />} value={people} label="Active Employees" />
-        <Stat icon={<Percent size={18} />} value={total ? `${Math.round((projectH / total) * 100)}%` : '—'} label="Utilization (project share)" tone="sky" />
+        <Stat icon={<Percent size={18} />} value={total ? `${Math.round((billableH / total) * 100)}%` : '—'} label={`Billable util (target ${targetUtil}%)`} tone="sky" />
         <Stat icon={<Clock size={18} />} value={people && days.filter((d) => !isWeekend(d)).length ? (total / people / Math.max(1, new Set(es.map((e) => e.date)).size)).toFixed(1) : '—'} label="Avg hrs / person-day" tone="violet" />
       </div>
       {tab === 'org' ? (
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           <Card title="Hours trend"><LineChart points={trend} /></Card>
+          <Card title="Billable vs Non-billable"><DonutCard data={[{ label: 'Billable Client', value: billableH, color: '#2563EB' }, { label: 'Internal / Non-billable', value: nonBillableH, color: '#64748B' }]} center={total ? `${Math.round((billableH / total) * 100)}%` : '0%'} sub="billable" /></Card>
           <Card title="Project breakdown"><DonutCard data={byProj} center={fmtH(total)} /></Card>
           <Card title="Stage distribution"><DonutCard data={byStage} center={`${byStage.length}`} sub="stages" /></Card>
           <Card title="Location distribution"><DonutCard data={byLoc} /></Card>
@@ -84,7 +88,7 @@ export default function OrgAnalytics() {
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           <Card title="Employee breakdown (hours logged)">
             <HBars data={byEmp} />
-            <p className="mt-3 text-[11px] text-muted">Two people can spend very different time on comparable outcomes — use this for workload visibility, not ranking.</p>
+            <p className="mt-3 text-xs text-[var(--muted)]">Two people can spend very different time on comparable outcomes — use this for workload visibility, not ranking.</p>
           </Card>
           <Card title="Work distribution by employee">
             {byEmp.map((x) => {

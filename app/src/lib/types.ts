@@ -32,6 +32,8 @@ export interface Project {
   id: string
   code: string // DF-024
   name: string
+  client_name?: string
+  billable?: boolean
   description: string
   project_type: string
   template_id: string
@@ -56,7 +58,7 @@ export interface ProjectReport {
   by_stage: { name: string; hours: number }[]
   by_employee: { name: string; hours: number }[]
   by_month: { label: string; hours: number }[]
-  deliverables: { date: string; employee: string; text: string }[]
+  deliverables: { date: string; employee: string; text: string; url?: string }[]
   first_entry: string | null
   last_entry: string | null
   summary: string
@@ -82,6 +84,7 @@ export interface WorkEntry {
   description: string
   location: Location
   deliverable: string
+  deliverable_url?: string
   stage_completed: boolean
   created_at: string
   updated_at: string
@@ -219,6 +222,36 @@ export interface CutoffExtension {
   created_at: string
 }
 
+export interface DailyCheckIn {
+  id: string
+  employee_id: string
+  date: string
+  project_id: string | null
+  stage: string | null
+  mode: Location
+  focus: string
+  blocker: string
+  updated_at: string
+}
+
+export type TaskStatus = 'todo' | 'in_progress' | 'in_review' | 'client_review' | 'done'
+export type TaskPriority = 'Low' | 'Medium' | 'High'
+
+export interface WorkTask {
+  id: string
+  code: string
+  project_id: string
+  stage: string
+  title: string
+  description: string
+  status: TaskStatus
+  priority: TaskPriority
+  assignee_id: string | null
+  due_date: string | null
+  created_at: string
+  updated_at: string
+}
+
 export interface OrgSettings {
   id: string // 'org'
   org_name: string
@@ -230,6 +263,7 @@ export interface OrgSettings {
   ticket_flag_days: number
   lock_reminder_hours: number
   show_weekend: boolean
+  target_utilization?: number
   updated_at: string
 }
 
@@ -239,6 +273,8 @@ export interface Tables {
   projects: Project
   assignments: Assignment
   entries: WorkEntry
+  checkins: DailyCheckIn
+  tasks: WorkTask
   leaves: LeaveRequest
   corrections: CorrectionRequest
   tickets: Ticket
@@ -252,6 +288,6 @@ export interface Tables {
 }
 export type TableName = keyof Tables
 export const TABLES: TableName[] = [
-  'settings', 'employees', 'templates', 'projects', 'assignments', 'entries', 'leaves', 'corrections',
+  'settings', 'employees', 'templates', 'projects', 'assignments', 'entries', 'checkins', 'tasks', 'leaves', 'corrections',
   'tickets', 'ticket_messages', 'faqs', 'applause', 'notifications', 'audit', 'cutoff_extensions',
 ]

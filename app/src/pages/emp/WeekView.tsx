@@ -49,7 +49,7 @@ export function WeekPanel() {
         else saveOwnEntry({ ...es[0], hours: val }, es[0].id)
       } else if (es.length === 0 && val > 0) {
         const isP = r.sel.startsWith('p:')
-        saveOwnEntry({ date: d, project_id: isP ? r.sel.slice(2) : null, category: isP ? null : r.sel.slice(2), stage: isP ? r.stage : null, hours: val, description: '', location: u.default_location, deliverable: '', stage_completed: false })
+        saveOwnEntry({ date: d, project_id: isP ? r.sel.slice(2) : null, category: isP ? null : r.sel.slice(2), stage: isP ? r.stage : null, hours: val, description: '', location: u.default_location, deliverable: '', deliverable_url: '', stage_completed: false })
       }
     })
   }
@@ -62,12 +62,12 @@ export function WeekPanel() {
     const cellLocked = locked || d < u.join_date
     const pending = es.some((e) => store.isPending('entries', e.id))
     return cellLocked || es.length > 1 ? (
-      <button onClick={() => nav(`/day/${d}`)} className={cx('h-9 w-full min-w-11 rounded-lg text-[13px] font-semibold', v ? 'bg-brand-50 text-navy' : 'text-[#b5bccd]')} title={cellLocked ? 'Locked — tap to request correction' : 'Several entries — edit in Day Detail'}>
+      <button type="button" onClick={() => nav(`/day/${d}`)} className={cx('h-9 w-full min-w-11 rounded-lg font-mono-num text-[13px] font-semibold transition hover:border', v ? 'bg-[var(--medium-bg)] text-[var(--ink)]' : 'text-[var(--muted-2)] hover:text-[var(--ink)]')} title={cellLocked ? 'Locked — tap to request correction' : 'Several entries — edit in Day Detail'}>
         {v ? fmtH(v) : '–'}
       </button>
     ) : (
       <select aria-label={`${label(r)} ${d}`} value={v} onChange={(e) => setCell(r, d, Number(e.target.value))}
-        className={cx('h-9 w-full min-w-11 cursor-pointer appearance-none rounded-lg border text-center text-[13px] font-semibold outline-none focus:ring-2 focus:ring-brand/20', v ? 'border-brand-100 bg-brand-50 text-navy' : 'border-dashed border-line bg-white text-[#b5bccd]', pending && 'ring-1 ring-orange-300')}>
+        className={cx('h-9 w-full min-w-11 cursor-pointer appearance-none rounded-lg border text-center font-mono-num text-[13px] font-semibold outline-none transition focus:ring-2 focus:ring-[var(--emerald)]/30', v ? 'border-[var(--medium-fg)]/35 bg-[var(--medium-bg)] text-[var(--ink)]' : 'border-dashed border-[var(--border-soft)] bg-[var(--card)] text-[var(--muted-2)] hover:border-[var(--border-hover)]', pending && 'ring-1 ring-[var(--warn-fg)]')}>
         {OPTIONS.map((o) => <option key={o} value={o}>{o ? `${o}h` : '–'}</option>)}
       </select>
     )
@@ -84,7 +84,7 @@ export function WeekPanel() {
           <button onClick={() => go(-1)} className="rounded-lg p-2 hover:bg-bg" aria-label="Previous week"><ChevronLeft size={18} /></button>
           <div className="text-center">
             <div className="text-sm font-bold">{fmtDay(days[0])} – {fmtDay(days[days.length - 1])}</div>
-            <div className="text-[11px] text-muted">{locked ? <span className="inline-flex items-center gap-1"><Lock size={11} /> Locked</span> : `Locks ${lockAt(ws).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`}</div>
+            <div className="text-xs text-[var(--muted)]">{locked ? <span className="inline-flex items-center gap-1"><Lock size={12} /> Locked</span> : `Locks ${lockAt(ws).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`}</div>
           </div>
           <button onClick={() => go(1)} className="rounded-lg p-2 hover:bg-bg" aria-label="Next week"><ChevronRight size={18} /></button>
         </div>
@@ -100,15 +100,15 @@ export function WeekPanel() {
           const dayTotal = sumH(entries.filter((e) => e.date === d))
           return (
             <Card key={d} pad={false} className={cx(d > t && 'opacity-60', d === t && 'border-brand/40')}>
-              <button onClick={() => nav(`/day/${d}`)} className="flex w-full items-center justify-between px-4 py-2.5 text-left">
-                <span className={cx('text-sm font-bold', d === t && 'text-brand')}>{fmtDay(d)}{d === t && <span className="ml-1.5 rounded-full bg-brand px-1.5 py-0.5 text-[10px] text-white">Today</span>}</span>
+              <button type="button" onClick={() => nav(`/day/${d}`)} className="flex w-full items-center justify-between px-4 py-2.5 text-left">
+                <span className={cx('text-sm font-semibold', d === t && 'text-[var(--emerald)]')}>{fmtDay(d)}{d === t && <span className="ml-1.5 rounded-full bg-[var(--ink-soft)] px-2 py-0.5 text-xs text-[var(--ink-on-action)]">Today</span>}</span>
                 <span className="flex items-center gap-1 text-sm font-bold">{fmtH(dayTotal)}<ChevronRight size={15} className="text-muted" /></span>
               </button>
               {rows.length > 0 && (
                 <div className="border-t border-line px-4 py-1">
                   {rows.map((r) => (
                     <div key={keyOf(r)} className="flex items-center gap-3 py-1.5">
-                      <div className="min-w-0 flex-1"><div className="truncate text-[13px] font-semibold">{label(r)}</div><div className="text-[11px] text-muted">{r.stage || 'Internal'}</div></div>
+                      <div className="min-w-0 flex-1"><div className="truncate text-[13px] font-semibold text-[var(--ink)]">{label(r)}</div><div className="text-xs text-[var(--muted)]">{r.stage || 'Internal'}</div></div>
                       <div className="w-20 shrink-0">{cell(r, d)}</div>
                     </div>
                   ))}
@@ -125,11 +125,13 @@ export function WeekPanel() {
         <div className="scroll-thin overflow-x-auto">
           <table className="w-full min-w-[520px] border-collapse text-sm">
             <thead>
-              <tr className="bg-bg text-[11px] text-muted">
-                <th className="sticky left-0 z-10 w-[130px] bg-bg px-3 py-2 text-left font-semibold">Project / Stage</th>
+              <tr className="bg-[var(--tile)] text-xs text-[var(--muted)]">
+                <th className="sticky left-0 z-10 w-[140px] bg-[var(--tile)] px-3 py-2 text-left font-semibold">Project / Stage</th>
                 {days.map((d) => (
-                  <th key={d} className={cx('px-1 py-2 text-center font-semibold', d > t && 'opacity-50', d === t && 'text-brand')}>
-                    <button onClick={() => nav(`/day/${d}`)}>{DOW_SHORT[days.indexOf(d) % 7]}<br /><span className="text-[13px] text-ink">{Number(d.slice(8))}</span></button>
+                  <th key={d} className={cx('px-1 py-2 text-center font-semibold', d > t && 'opacity-70', d === t && 'text-[var(--emerald)]')}>
+                    <button type="button" onClick={() => nav(`/day/${d}`)} className="rounded px-1.5 py-0.5 hover:bg-[var(--card)]">
+                      {DOW_SHORT[days.indexOf(d) % 7]}<br /><span className="font-mono-num text-[13px] text-[var(--ink)]">{Number(d.slice(8))}</span>
+                    </button>
                   </th>
                 ))}
                 <th className="px-2 py-2 text-right font-semibold">Total</th>
@@ -137,25 +139,44 @@ export function WeekPanel() {
             </thead>
             <tbody>
               {rows.length === 0 && (
-                <tr><td colSpan={days.length + 2} className="px-3 py-8 text-center text-sm text-muted">No work logged this week yet. Add a project row to start.</td></tr>
+                <tr><td colSpan={days.length + 2} className="px-3 py-8 text-center text-sm text-[var(--muted)]">No work logged this week yet. Add a project row to start.</td></tr>
               )}
-              {rows.map((r) => {
+              {rows.map((r, rIdx) => {
                 const rowEntries = entries.filter((e) => entryKey(e) === keyOf(r) && days.includes(e.date))
                 return (
-                  <tr key={keyOf(r)} className="border-t border-line">
-                    <td className="sticky left-0 z-10 bg-white px-3 py-2">
-                      <div className="max-w-[118px] truncate text-[13px] font-semibold">{label(r)}</div>
-                      <div className="text-[11px] text-muted">{r.stage || 'Internal'}</div>
+                  <tr key={keyOf(r)} className="border-t border-[var(--border-soft)]">
+                    <td className="sticky left-0 z-10 bg-[var(--card)] px-3 py-2">
+                      <div className="max-w-[126px] truncate text-[13px] font-semibold text-[var(--ink)]">{label(r)}</div>
+                      <div className="text-xs text-[var(--muted)]">{r.stage || 'Internal'}</div>
                     </td>
-                    {days.map((d) => <td key={d} className={cx('px-0.5 py-1.5 text-center', d > t && 'opacity-55')}>{cell(r, d)}</td>)}
-                    <td className="px-2 text-right text-[13px] font-bold">{fmtH(sumH(rowEntries))}</td>
+                    {days.map((d, cIdx) => (
+                      <td
+                        key={d}
+                        data-wv-cell={`${rIdx}:${cIdx}`}
+                        onKeyDown={(e) => {
+                          let nr = rIdx
+                          let nc = cIdx
+                          if (e.key === 'ArrowRight') nc += 1
+                          else if (e.key === 'ArrowLeft') nc -= 1
+                          else if (e.altKey && e.key === 'ArrowDown') nr += 1
+                          else if (e.altKey && e.key === 'ArrowUp') nr -= 1
+                          else return
+                          const next = e.currentTarget.closest('tbody')?.querySelector<HTMLElement>(`[data-wv-cell="${nr}:${nc}"] select, [data-wv-cell="${nr}:${nc}"] button`)
+                          if (next) { e.preventDefault(); next.focus() }
+                        }}
+                        className={cx('px-0.5 py-1.5 text-center', d > t && 'opacity-75')}
+                      >
+                        {cell(r, d)}
+                      </td>
+                    ))}
+                    <td className="px-2 text-right font-mono-num text-[13px] font-bold text-[var(--ink)]">{fmtH(sumH(rowEntries))}</td>
                   </tr>
                 )
               })}
-              <tr className="border-t-2 border-line bg-bg/60 text-[12px]">
-                <td className="sticky left-0 z-10 bg-[#f8f9fc] px-3 py-2 font-semibold text-muted">Day total</td>
-                {days.map((d) => <td key={d} className="text-center font-semibold">{fmtH(sumH(entries.filter((e) => e.date === d)))}</td>)}
-                <td className="px-2 text-right font-bold">{fmtH(total)}</td>
+              <tr className="border-t-2 border-[var(--border-soft)] bg-[var(--tile)]/70 text-xs">
+                <td className="sticky left-0 z-10 bg-[var(--tile)] px-3 py-2 font-semibold text-[var(--muted)]">Day total</td>
+                {days.map((d) => <td key={d} className="text-center font-mono-num font-semibold text-[var(--ink)]">{fmtH(sumH(entries.filter((e) => e.date === d)))}</td>)}
+                <td className="px-2 text-right font-mono-num font-bold text-[var(--ink)]">{fmtH(total)}</td>
               </tr>
             </tbody>
           </table>
@@ -235,7 +256,7 @@ function CopyWeekModal({ open, onClose, target }: { open: boolean; onClose: () =
       for (const e of srcEntries) {
         const dd = addDays(target, daysBetween(src, e.date))
         if (dd < u.join_date || (e.project_id && !assigned.has(e.project_id)) || existing.some((x) => x.date === dd && entryKey(x) === entryKey(e))) { skipped++; continue }
-        saveOwnEntry({ date: dd, project_id: e.project_id, category: e.category, stage: e.stage, hours: e.hours, description: e.description, location: e.location, deliverable: '', stage_completed: false })
+        saveOwnEntry({ date: dd, project_id: e.project_id, category: e.category, stage: e.stage, hours: e.hours, description: e.description, location: e.location, deliverable: '', deliverable_url: '', stage_completed: false })
         n++
       }
     })

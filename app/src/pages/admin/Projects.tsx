@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Plus, Search, MoreVertical, Archive as ArchiveIcon, Layers, AlertTriangle } from 'lucide-react'
-import { Avatar, Button, Card, Confirm, Empty, Field, Info, Input, Page, Pill, Progress, Select, Textarea, cx, run, usePaged, useStore } from '../../ui/kit'
+import { Avatar, Button, Card, Confirm, Empty, Field, Info, Input, Page, Pill, Progress, Select, Tabs, Textarea, cx, run, usePaged, useStore } from '../../ui/kit'
+import { TaskBoard } from '../../ui/TaskBoard'
 import { archiveProject, saveProject, setAssignments } from '../../lib/actions'
-import { fmtH, healthOf, HEALTH_COLORS, projectUsed, templateStages } from '../../lib/logic'
+import { fmtH, healthOf, HEALTH_COLORS, projectUsed, tasksForProject, templateStages } from '../../lib/logic'
 
 export function ProjectsList() {
   const store = useStore()
@@ -21,8 +22,8 @@ export function ProjectsList() {
         <Button size="sm" variant="secondary" icon={<ArchiveIcon size={14} />} onClick={() => nav('/admin/archive')}>Archive & Reports</Button>
       </div>
       <div className="mb-3 flex gap-2">
-        <div className="relative flex-1"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" /><Input className="pl-9" placeholder="Search projects..." value={q} onChange={(e) => setQ(e.target.value)} /></div>
-        <Select value={status} onChange={(e) => setStatus(e.target.value)} className="w-36 shrink-0"><option value="all">All Status</option><option value="active">Active</option><option value="archived">Archived</option></Select>
+        <div className="relative flex-1"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" /><Input aria-label="Search projects" className="pl-9" placeholder="Search projects..." value={q} onChange={(e) => setQ(e.target.value)} /></div>
+        <Select aria-label="Filter projects by status" value={status} onChange={(e) => setStatus(e.target.value)} className="w-36 shrink-0"><option value="all">All Status</option><option value="active">Active</option><option value="archived">Archived</option></Select>
       </div>
       <Card pad={false}>
         {slice.length === 0 ? <Empty title="No projects found" /> : slice.map((p) => {
@@ -40,7 +41,7 @@ export function ProjectsList() {
                   <button onClick={() => setMenu(menu === p.id ? null : p.id)} className="rounded-lg p-1.5 hover:bg-bg" aria-label="Actions"><MoreVertical size={16} /></button>
                   {menu === p.id && (
                     <>
-                      <div className="fixed inset-0 z-10" onClick={() => setMenu(null)} />
+                      <button type="button" aria-label="Close project menu" className="fixed inset-0 z-10 cursor-default bg-transparent" onClick={() => setMenu(null)} />
                       <div className="absolute right-0 z-20 w-44 rounded-xl border border-line bg-white p-1 shadow-lg">
                         <button className="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-bg" onClick={() => nav(`/admin/projects/${p.id}`)}>View / Edit</button>
                         <button className="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-bg" onClick={() => nav(`/admin/analytics/projects?p=${p.id}`)}>Analytics</button>
@@ -78,6 +79,8 @@ export function ProjectForm() {
   const templates = store.all('templates')
   const defTpl = templates.find((t) => t.is_default)?.id ?? templates[0]?.id ?? ''
   const [name, setName] = useState(p?.name ?? '')
+  const [clientName, setClientName] = useState(p?.client_name ?? '')
+  const [billable, setBillable] = useState(p?.billable ?? true)
   const [description, setDescription] = useState(p?.description ?? '')
   const [type, setType] = useState(p?.project_type ?? 'Development')
   const [alloc, setAlloc] = useState(p ? String(p.allocated_hours) : '')
@@ -87,6 +90,7 @@ export function ProjectForm() {
   const [stageDays, setStageDays] = useState<Record<string, number>>(p?.stage_days ?? {})
   const [emps, setEmps] = useState<string[]>(p ? store.all('assignments').filter((a) => a.project_id === p.id).map((a) => a.employee_id) : [])
   const [arch, setArch] = useState(false)
+  const [tab, setTab] = useState<'overview' | 'tasks'>('overview')
   if (!isNew && !p) return <Page title="Project" back><Empty title="Project not found" /></Page>
   const readOnly = p?.status === 'archived'
   const tplStages = templates.find((t) => t.id === tpl)?.stages ?? []
@@ -95,7 +99,7 @@ export function ProjectForm() {
   const save = () => {
     let newId = ''
     const ok = run(() => {
-      const row = saveProject({ id: p?.id, name, description, project_type: type, allocated_hours: Number(alloc), start_date: start || null, end_date: end || null, template_id: tpl, stage_days: stageDays })
+      const row = saveProject({ id: p?.id, name, client_name: clientName, billable, description, project_type: type, allocated_hours: Number(alloc), start_date: start || null, end_date: end || null, template_id: tpl, stage_days: stageDays })
       setAssignments(row.id, emps)
       newId = row.id
     }, isNew ? 'Project created' : 'Project saved')
@@ -104,11 +108,29 @@ export function ProjectForm() {
 
   return (
     <Page title={isNew ? 'Create Project' : readOnly ? p!.name : 'Edit Project'} back="/admin/projects">
-      <div className="mx-auto max-w-3xl space-y-4">
+      {!isNew && p && (
+        <div className="mb-4">
+          <Tabs
+            value={tab}
+            onChange={setTab}
+            tabs={[
+              { value: 'overview', label: 'Overview & Team' },
+              { value: 'tasks', label: `Tasks Board (${tasksForProject(p.id).length})` },
+            ]}
+          />
+        </div>
+      )}
+      {!isNew && p && tab === 'tasks' ? (
+        <TaskBoard project={p} readOnly={readOnly} />
+      ) : (
+        <>
+          <div className="mx-auto max-w-3xl space-y-4">
         {readOnly && <Info>This project is archived. <button className="font-semibold underline" onClick={() => nav('/admin/archive')}>Open its report</button>.</Info>}
         <Card className="grid gap-4 md:grid-cols-2">
           <Field label="Project Name" required><Input maxLength={100} value={name} onChange={(e) => setName(e.target.value)} disabled={readOnly} /></Field>
+          <Field label="Client / Account"><Input maxLength={80} value={clientName} onChange={(e) => setClientName(e.target.value)} disabled={readOnly} placeholder="e.g. Brookstone Retail" /></Field>
           <Field label="Allocated Hours" required hint="Drives the 70 / 85 / 100 / 110% thresholds"><Input type="number" min={1} value={alloc} onChange={(e) => setAlloc(e.target.value)} disabled={readOnly} /></Field>
+          <Field label="Billing Mode"><Select value={billable ? 'billable' : 'internal'} onChange={(e) => setBillable(e.target.value === 'billable')} disabled={readOnly}><option value="billable">Billable Client Project</option><option value="internal">Internal / Non-billable</option></Select></Field>
           <Field label="Project ID" hint="Auto-generated"><Input value={p?.code ?? 'Assigned on save'} disabled /></Field>
           <Field label="Project Type"><Select value={type} onChange={(e) => setType(e.target.value)} disabled={readOnly}>{['Development', 'SEO', 'App Development', 'Design', 'Marketing', 'Other'].map((t) => <option key={t}>{t}</option>)}</Select></Field>
           <Field label="Start Date" hint="Required for Gantt visibility"><Input type="date" value={start} onChange={(e) => setStart(e.target.value)} disabled={readOnly} /></Field>
@@ -137,7 +159,7 @@ export function ProjectForm() {
           <div className="grid gap-2 sm:grid-cols-2">
             {active.map((e) => (
               <label key={e.id} className={cx('flex items-center gap-2 rounded-xl border px-3 py-2 text-sm', emps.includes(e.id) ? 'border-brand bg-brand-50' : 'border-line')}>
-                <input type="checkbox" className="accent-[#2453e6]" disabled={readOnly} checked={emps.includes(e.id)} onChange={() => setEmps((x) => (x.includes(e.id) ? x.filter((y) => y !== e.id) : [...x, e.id]))} />
+                <input type="checkbox" className="accent-[var(--ink-soft)]" disabled={readOnly} checked={emps.includes(e.id)} onChange={() => setEmps((x) => (x.includes(e.id) ? x.filter((y) => y !== e.id) : [...x, e.id]))} />
                 <Avatar name={e.name} size={24} /> {e.name}
               </label>
             ))}
@@ -155,6 +177,8 @@ export function ProjectForm() {
       <Confirm open={arch} title="Archive project?" confirmLabel="Archive" onClose={() => setArch(false)}
         text="It will be removed from employee dropdowns and a final project report will be generated."
         onConfirm={() => { run(() => archiveProject(p!.id), 'Project archived — report generated'); setArch(false); nav('/admin/archive') }} />
+        </>
+      )}
     </Page>
   )
 }

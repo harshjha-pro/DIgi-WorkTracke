@@ -138,8 +138,8 @@ export function TicketDetail() {
               {msgs.map((m) => (
                 <div key={m.id} className={cx('flex gap-2', m.author_id === u.id && 'flex-row-reverse')}>
                   <Avatar name={m.author_role === 'admin' ? 'Support Team' : m.author_name} size={30} />
-                  <div className={cx('max-w-[80%] rounded-2xl px-3 py-2 text-sm', m.author_id === u.id ? 'bg-navy text-white' : 'bg-brand-50 text-ink')}>
-                    <div className={cx('text-[11px] font-semibold', m.author_id === u.id ? 'text-white/70' : 'text-muted')}>{m.author_role === 'admin' ? 'Support Team' : 'You'} · {fmtDateTime(m.created_at)}</div>
+                  <div className={cx('max-w-[80%] rounded-[16px] px-3.5 py-2.5 text-sm', m.author_id === u.id ? 'bg-[var(--ink-soft)] text-[var(--ink-on-action)]' : 'bg-[var(--tile)] text-[var(--ink)]')}>
+                    <div className={cx('text-[11px] font-medium', m.author_id === u.id ? 'opacity-70' : 'text-[var(--muted)]')}>{m.author_role === 'admin' ? 'Support Team' : 'You'} · {fmtDateTime(m.created_at)}</div>
                     <div className="whitespace-pre-wrap">{m.body}</div>
                   </div>
                 </div>

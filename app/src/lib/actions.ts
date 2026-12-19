@@ -5,8 +5,8 @@ import {
   empName, healthOf, hoursByKey, isDateLocked, nextCode, nowIso, projectLabel, projectUsed, settings, sumH, uid,
 } from './logic'
 import type {
-  Applause, AuditLog, CorrectionProposal, CorrectionRequest, Employee, Faq, LeaveRequest, OrgSettings, Project,
-  ProjectReport, StageTemplate, Ticket, TicketStatus, WorkEntry,
+  Applause, AuditLog, CorrectionProposal, CorrectionRequest, DailyCheckIn, Employee, Faq, LeaveRequest, Location, OrgSettings, Project,
+  ProjectReport, StageTemplate, TaskPriority, TaskStatus, Ticket, TicketStatus, WorkEntry, WorkTask,
 } from './types'
 
 // ---------- session ----------
@@ -22,6 +22,16 @@ export function login(id: string) {
   if (!e) throw new Error('Unknown user')
   if (e.status !== 'active') throw new Error('This account has been offboarded. Access is revoked.')
   localStorage.setItem(SESSION_KEY, id)
+}
+export function loginWithEmail(email: string, password: string) {
+  const cleanEmail = email.trim().toLowerCase()
+  if (!cleanEmail) throw new Error('Enter your work email address.')
+  if (!password || password.length < 4) throw new Error('Password must be at least 4 characters.')
+  const e = store.all('employees').find((emp) => emp.email.toLowerCase() === cleanEmail)
+  if (!e) throw new Error('No account found for that email address.')
+  if (e.status !== 'active') throw new Error('This account has been offboarded. Access is revoked.')
+  localStorage.setItem(SESSION_KEY, e.id)
+  return e
 }
 export function logout() {
   localStorage.removeItem(SESSION_KEY)
@@ -61,6 +71,8 @@ export function validateEntry(e: EntryInput): string | null {
   if (h > 8) return 'A single entry can be at most 8 hours.'
   if (Math.round(h * 4) !== h * 4) return 'Minutes must be 0, 15, 30 or 45.'
   if (e.description.length > 150) return 'Description is limited to 150 characters.'
+  const link = (e.deliverable_url ?? '').trim()
+  if (link && !/^https?:\/\/\S+/i.test(link)) return 'Deliverable proof URL must start with http:// or https://.'
   return null
 }
 
@@ -81,6 +93,7 @@ export function saveOwnEntry(input: EntryInput, existingId?: string): WorkEntry 
   const now = nowIso()
   const row: WorkEntry = {
     ...input,
+    deliverable_url: (input.deliverable_url ?? '').trim(),
     id: prev?.id ?? uid(),
     employee_id: u.id,
     hours: Number(input.hours),
@@ -113,6 +126,7 @@ export function adminSaveEntry(row: WorkEntry, note = 'Modified by Admin') {
   const prev = store.get('entries', row.id)
   const next: WorkEntry = {
     ...row,
+    deliverable_url: (row.deliverable_url ?? '').trim(),
     hours: Number(row.hours),
     stage: row.project_id ? row.stage : null,
     category: row.project_id ? null : row.category,
@@ -125,8 +139,8 @@ export function adminSaveEntry(row: WorkEntry, note = 'Modified by Admin') {
   store.upsert('entries', next)
   const changes: Record<string, unknown> = {}
   if (prev) {
-    for (const k of ['employee_id', 'date', 'project_id', 'category', 'stage', 'hours', 'description', 'location', 'deliverable'] as const) {
-      if (prev[k] !== next[k]) changes[k] = { from: prev[k], to: next[k] }
+    for (const k of ['employee_id', 'date', 'project_id', 'category', 'stage', 'hours', 'description', 'location', 'deliverable', 'deliverable_url'] as const) {
+      if ((prev[k] ?? '') !== (next[k] ?? '')) changes[k] = { from: prev[k], to: next[k] }
     }
   }
   audit('entry', next.id, prev ? (prev.employee_id !== next.employee_id || prev.project_id !== next.project_id ? 'reassigned' : 'updated') : 'created', {
@@ -139,6 +153,103 @@ export function adminDeleteEntry(id: string) {
   if (!e) return
   store.remove('entries', id)
   audit('entry', id, 'deleted', { note: `Deleted by Admin — ${actor().name}`, date: e.date, hours: e.hours, employee: empName(e.employee_id) })
+}
+
+// ---------- daily check-ins & nudges ----------
+export function saveCheckIn(input: {
+  project_id: string | null
+  stage: string | null
+  mode: Location
+  focus: string
+  blocker: string
+  date?: string
+}): DailyCheckIn {
+  const u = currentUser()!
+  const focus = input.focus.trim()
+  const blocker = input.blocker.trim()
+  if (!focus) throw new Error('Share a short focus note for today.')
+  if (focus.length > 160) throw new Error('Focus note is limited to 160 characters.')
+  if (blocker.length > 160) throw new Error('Blocker note is limited to 160 characters.')
+  const d = input.date ?? today()
+  const row: DailyCheckIn = {
+    id: `ci_${u.id}_${d}`,
+    employee_id: u.id,
+    date: d,
+    project_id: input.project_id,
+    stage: input.project_id ? input.stage : null,
+    mode: input.mode,
+    focus,
+    blocker,
+    updated_at: nowIso(),
+  }
+  store.upsert('checkins', row)
+  audit('checkin', row.id, 'checked_in', { date: d, mode: input.mode, project_id: input.project_id, blocker: Boolean(blocker) })
+  if (blocker) {
+    notifyAdmins('checkin', 'Blocker flagged in check-in', `${u.name} flagged a blocker: ${blocker}`, '/admin')
+  }
+  return row
+}
+
+export function nudgeEmployee(employeeId: string, note?: string) {
+  const u = currentUser()!
+  if (u.role !== 'admin') throw new Error('Only Admin can send reminders.')
+  const emp = store.get('employees', employeeId)
+  if (!emp || emp.status !== 'active') throw new Error('Employee is not active.')
+  const msg = (note ?? '').trim() || "Please submit today's morning check-in and work log before cutoff."
+  notify(employeeId, 'reminder', 'Ops log reminder', msg, '/add')
+  audit('reminder', employeeId, 'nudged', { by: u.name, note: msg })
+}
+
+// ---------- project tasks (kanban) ----------
+export function saveTask(input: {
+  id?: string
+  project_id: string
+  stage: string
+  title: string
+  description: string
+  status: TaskStatus
+  priority: TaskPriority
+  assignee_id: string | null
+  due_date: string | null
+}): WorkTask {
+  const title = input.title.trim()
+  if (!title) throw new Error('Task title is required.')
+  if (title.length > 120) throw new Error('Task title is limited to 120 characters.')
+  const prev = input.id ? store.get('tasks', input.id) : undefined
+  const now = nowIso()
+  const row: WorkTask = {
+    id: prev?.id ?? uid(),
+    code: prev?.code ?? nextCode('TSK-', store.all('tasks').map((x) => x.code), 3, 100),
+    project_id: input.project_id,
+    stage: input.stage,
+    title,
+    description: input.description.trim(),
+    status: input.status,
+    priority: input.priority,
+    assignee_id: input.assignee_id,
+    due_date: input.due_date || null,
+    created_at: prev?.created_at ?? now,
+    updated_at: now,
+  }
+  store.upsert('tasks', row)
+  audit('task', row.id, prev ? 'updated' : 'created', { code: row.code, project_id: row.project_id, status: row.status })
+  return row
+}
+
+export function moveTask(id: string, status: TaskStatus) {
+  const t = store.get('tasks', id)
+  if (!t || t.status === status) return t ?? null
+  const next: WorkTask = { ...t, status, updated_at: nowIso() }
+  store.upsert('tasks', next)
+  audit('task', id, 'moved', { code: next.code, from: t.status, to: status })
+  return next
+}
+
+export function deleteTask(id: string) {
+  const t = store.get('tasks', id)
+  if (!t) return
+  store.remove('tasks', id)
+  audit('task', id, 'deleted', { code: t.code, title: t.title })
 }
 
 // ---------- leave ----------
@@ -353,6 +464,8 @@ export function saveProject(p: Omit<Project, 'id' | 'code' | 'created_at' | 'sta
     id: prev?.id ?? uid(),
     code: prev?.code ?? nextCode('DF-', store.all('projects').map((x) => x.code), 3, 0),
     name: p.name.trim(),
+    client_name: (p.client_name ?? '').trim(),
+    billable: p.billable ?? true,
     status: prev?.status ?? 'active',
     archived_at: prev?.archived_at ?? null,
     report: prev?.report ?? null,
@@ -369,8 +482,8 @@ export function buildReport(p: Project): ProjectReport {
   const months = hoursByKey(es, (e) => e.date.slice(0, 7)).sort((a, b) => a.key.localeCompare(b.key))
   const dates = es.map((e) => e.date).sort()
   const byEmp = hoursByKey(es, (e) => e.employee_id).map((x) => ({ name: empName(x.key), hours: x.hours }))
-  const deliverables = es.filter((e) => e.deliverable.trim()).sort((a, b) => a.date.localeCompare(b.date))
-    .map((e) => ({ date: e.date, employee: empName(e.employee_id), text: e.deliverable }))
+  const deliverables = es.filter((e) => e.deliverable.trim() || e.deliverable_url?.trim()).sort((a, b) => a.date.localeCompare(b.date))
+    .map((e) => ({ date: e.date, employee: empName(e.employee_id), text: e.deliverable || e.deliverable_url || '', url: e.deliverable_url || '' }))
   const stagesDone = new Set(es.filter((e) => e.stage_completed && e.stage).map((e) => e.stage))
   return {
     generated_at: nowIso(),

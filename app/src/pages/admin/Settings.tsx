@@ -31,6 +31,7 @@ export default function SettingsPage() {
           <>
             <Card title="Organization" className="space-y-3">
               <Field label="Organization name"><Input value={s.org_name} onChange={(e) => setS({ ...s, org_name: e.target.value })} /></Field>
+              <Field label="Target billable utilization (%)" hint="Used across Operations & Analytics KPIs"><Input type="number" min={10} max={100} value={s.target_utilization ?? 75} onChange={(e) => setS({ ...s, target_utilization: Number(e.target.value) })} /></Field>
               <Field label="Default work location" hint="Used for newly added employees. Per-employee location and override are set in Employee Details.">
                 <Select value={s.default_location} onChange={(e) => setS({ ...s, default_location: e.target.value })}>{s.locations.map((l) => <option key={l}>{l}</option>)}</Select>
               </Field>
@@ -83,8 +84,8 @@ export default function SettingsPage() {
             </Card>
             <Card title="Allocation thresholds (system-defined)">
               <div className="grid grid-cols-2 gap-2 text-sm">
-                {[['70%', 'Normal', 'bg-emerald-50'], ['85%', 'Approaching Allocation', 'bg-amber-50'], ['100%', 'Allocation Reached', 'bg-orange-50'], ['110%+', 'Significant Overrun', 'bg-red-50']].map(([p, l, c]) => (
-                  <div key={p} className={`rounded-xl p-2.5 ${c}`}><b>{p}</b><div className="text-xs">{l}</div></div>
+                {[['70%', 'Normal', 'bg-[var(--high-bg)] text-[var(--high-fg)]'], ['85%', 'Approaching Allocation', 'bg-[var(--medium-bg)] text-[var(--medium-fg)]'], ['100%', 'Allocation Reached', 'bg-[var(--medium-bg)] text-[var(--medium-fg)]'], ['110%+', 'Significant Overrun', 'bg-[var(--low-bg)] text-[var(--low-fg)]']].map(([p, l, c]) => (
+                  <div key={p} className={`rounded-[12px] p-2.5 ${c}`}><b>{p}</b><div className="text-xs">{l}</div></div>
                 ))}
               </div>
               <p className="mt-2 text-xs text-muted">Management signals only — employees are never blocked from logging time. Health: On Track below 100%, At Risk 100–110%, Over Budget at 110%+.</p>

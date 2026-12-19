@@ -82,8 +82,8 @@ export function AdminTicket() {
             <Select value={t.assigned_to ?? ''} onChange={(e) => updateTicket(t.id, { assigned_to: e.target.value || null })}><option value="">Unassigned</option>{admins.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</Select>
           </label>
         </div>
-        {t.status === 'Open' && <p className="mt-2 text-[11px] text-muted">Tip: Resolved is the recommended step before Closed (employees can reopen resolved tickets; closed is final).</p>}
-        <div className="mt-2 text-[11px] text-muted">Updated {fmtDateTime(t.updated_at)}{t.resolved_at && ` · Resolved ${fmtDateTime(t.resolved_at)}`}{t.closed_at && ` · Closed ${fmtDateTime(t.closed_at)}`}</div>
+        {t.status === 'Open' && <p className="mt-2 text-xs text-[var(--muted)]">Tip: Resolved is the recommended step before Closed (employees can reopen resolved tickets; closed is final).</p>}
+        <div className="mt-2 text-xs text-[var(--muted)]">Updated {fmtDateTime(t.updated_at)}{t.resolved_at && ` · Resolved ${fmtDateTime(t.resolved_at)}`}{t.closed_at && ` · Closed ${fmtDateTime(t.closed_at)}`}</div>
       </Card>
       <Tabs value={tab} onChange={setTab} tabs={[{ value: 'conv', label: 'Conversation' }, { value: 'notes', label: 'Internal Notes' }, { value: 'log', label: 'Activity Log' }]} />
       {tab === 'log' ? (
@@ -98,7 +98,7 @@ export function AdminTicket() {
               </div>
             ))}
           </Card>
-          <div className={cx('mt-3 rounded-2xl border p-3', tab === 'notes' ? 'border-amber-200 bg-amber-50' : 'border-line bg-white')}>
+          <div className={cx('mt-3 rounded-[20px] border p-3.5', tab === 'notes' ? 'border-[var(--border-soft)] bg-[var(--medium-bg)]' : 'border-[var(--border-soft)] bg-[var(--card)]')}>
             <Textarea rows={3} maxLength={1000} placeholder={tab === 'notes' ? 'Internal note (visible to admins only)' : 'Type your response...'} value={text} onChange={(e) => setText(e.target.value)} />
             <div className="mt-2 flex justify-end"><Button size="sm" icon={<Send size={14} />} disabled={!text.trim()} onClick={() => send(tab === 'notes')}>{tab === 'notes' ? 'Add Internal Note' : 'Send Reply'}</Button></div>
           </div>

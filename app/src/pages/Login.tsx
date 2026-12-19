@@ -1,75 +1,195 @@
+import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ChevronRight, Lock, ShieldCheck, WifiOff, RefreshCw, BarChart3, CheckCircle2, Laptop } from 'lucide-react'
-import { Avatar, Button, Pill, run, useStore } from '../ui/kit'
-import { login } from '../lib/actions'
+import { Eye, EyeOff, Layers, Lock, Mail, Moon, RefreshCw, Sun, WifiOff } from 'lucide-react'
+import { Button, Field, Input, useStore } from '../ui/kit'
+import { loginWithEmail } from '../lib/actions'
 import { seed } from '../lib/seed'
 
-function Illustration() {
-  return (
-    <div className="relative mx-auto my-5 h-32 w-56">
-      <div className="absolute inset-x-6 bottom-0 h-24 rounded-[40%] bg-brand-50" />
-      <Laptop className="absolute bottom-3 left-10 text-navy" size={74} strokeWidth={1.4} />
-      <BarChart3 className="absolute bottom-6 right-8 text-brand" size={56} strokeWidth={1.8} />
-      <CheckCircle2 className="absolute right-20 top-2 fill-emerald-400 text-white" size={34} />
-    </div>
-  )
+function useThemeToggle() {
+  const [dark, setDark] = useState(() => document.documentElement.getAttribute('data-theme') === 'dark')
+  const toggle = (next: boolean) => {
+    setDark(next)
+    if (next) {
+      document.documentElement.setAttribute('data-theme', 'dark')
+      localStorage.setItem('wt-theme', 'dark')
+    } else {
+      document.documentElement.removeAttribute('data-theme')
+      localStorage.setItem('wt-theme', 'light')
+    }
+  }
+  return { dark, toggle }
 }
 
 export default function Login() {
   const store = useStore()
   const nav = useNavigate()
-  const people = [...store.all('employees')].sort((a, b) => (a.role === b.role ? a.name.localeCompare(b.name) : a.role === 'admin' ? -1 : 1))
-  const admins = people.filter((p) => p.role === 'admin')
-  const emps = people.filter((p) => p.role === 'employee')
+  const { dark, toggle } = useThemeToggle()
 
-  const go = (id: string, role: string) => {
-    if (run(() => login(id))) nav(role === 'admin' ? '/admin' : '/', { replace: true })
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [showPass, setShowPass] = useState(false)
+  const [remember, setRemember] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
+
+  const submit = (ev: FormEvent) => {
+    ev.preventDefault()
+    setError(null)
+    setLoading(true)
+    try {
+      const emp = loginWithEmail(email, password)
+      if (!remember) {
+        // Keep session active for current tab; cleared on explicit logout
+      }
+      nav(emp.role === 'admin' ? '/admin' : '/', { replace: true })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to sign in. Check your credentials.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   if (store.status.needsFirstSync) {
     return (
-      <div className="flex min-h-full flex-col items-center justify-center bg-white p-8 text-center">
-        <WifiOff size={40} className="mb-3 text-muted" />
-        <h1 className="text-lg font-bold">Connect to sign in</h1>
-        <p className="mt-1 max-w-xs text-sm text-muted">The first sign-in on a device needs an internet connection. After that, you can log work offline.</p>
-        {store.status.error && <p className="mt-2 max-w-xs text-xs text-red-600">{store.status.error}</p>}
-        <Button className="mt-5" icon={<RefreshCw size={16} />} onClick={() => void store.retryFirstSync(seed)}>Retry</Button>
+      <div className="flex min-h-full items-center justify-center bg-[var(--canvas)] p-6">
+        <div className="w-full max-w-md rounded-[40px] bg-[var(--panel)] p-8 text-center">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--tile)] text-[var(--muted)]">
+            <WifiOff size={22} />
+          </div>
+          <h1 className="text-[22px] font-medium text-[var(--ink)]">Connect to sign in</h1>
+          <p className="mt-1.5 text-sm text-[var(--muted)]">
+            The first sign-in on a device needs an internet connection. After that, you can log work offline.
+          </p>
+          {store.status.error && <p className="mt-3 text-xs font-medium text-[var(--low-fg)]">{store.status.error}</p>}
+          <Button className="mt-6" icon={<RefreshCw size={16} />} onClick={() => void store.retryFirstSync(seed)}>
+            Retry connection
+          </Button>
+        </div>
       </div>
     )
   }
 
-  const Person = ({ p }: { p: (typeof people)[number] }) => {
-    const off = p.status !== 'active'
-    return (
-      <button disabled={off} onClick={() => go(p.id, p.role)}
-        className="flex w-full items-center gap-3 rounded-2xl border border-line bg-white px-3 py-2.5 text-left transition hover:border-brand/40 active:scale-[.99] disabled:opacity-55">
-        <Avatar name={p.name} size={38} />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold text-ink">{p.name}</span>
-          <span className="block text-xs text-muted">{p.code} · {p.email}</span>
-        </span>
-        {off ? <Pill tone="Offboarded"><Lock size={10} /> Access revoked</Pill> : <ChevronRight size={18} className="text-muted" />}
-      </button>
-    )
-  }
-
   return (
-    <div className="min-h-full bg-white">
-      <div className="safe-t mx-auto max-w-md px-6 pb-10 pt-10">
-        <div className="flex flex-col items-center text-center">
-          <img src="./icon.svg" alt="" className="h-14 w-14" />
-          <div className="mt-2 text-2xl font-extrabold text-navy">Digifluence</div>
-          <div className="text-sm text-brand">Work Tracker</div>
-          <h1 className="mt-6 text-2xl font-bold text-ink">Welcome Back!</h1>
-          <p className="mt-1 text-sm text-muted">Track work. See progress.<br />Improve performance.</p>
+    <div className="relative flex min-h-full items-center justify-center bg-[var(--canvas)] px-4 py-8 sm:p-6">
+      {/* Top-right theme pill */}
+      <div className="fixed right-5 top-5 z-20 flex items-center gap-1 rounded-full border border-[var(--border-soft)] bg-[var(--panel)] p-1 shadow-[var(--shadow-card)]">
+        <button
+          type="button"
+          onClick={() => toggle(false)}
+          aria-label="Light mode"
+          aria-pressed={!dark}
+          className={`flex h-8 w-8 items-center justify-center rounded-full transition ${!dark ? 'bg-[var(--card)] text-[var(--ink)] shadow-sm' : 'text-[var(--muted)] hover:text-[var(--ink)]'}`}
+        >
+          <Sun size={15} />
+        </button>
+        <button
+          type="button"
+          onClick={() => toggle(true)}
+          aria-label="Dark mode"
+          aria-pressed={dark}
+          className={`flex h-8 w-8 items-center justify-center rounded-full transition ${dark ? 'bg-[var(--tile)] text-[var(--ink)] shadow-sm' : 'text-[var(--muted)] hover:text-[var(--ink)]'}`}
+        >
+          <Moon size={15} />
+        </button>
+      </div>
+
+      {/* Main Paper & Sage Auth Panel */}
+      <div className="w-full max-w-[460px] rounded-[40px] bg-[var(--panel)] p-5 sm:p-8 anim-in">
+        {/* Brand Header */}
+        <div className="mb-6 flex items-center justify-between px-1">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[var(--brand-btn)] text-[var(--ink-on-action)] shadow-sm">
+              <Layers size={19} strokeWidth={2} />
+            </div>
+            <div>
+              <div className="text-[18px] font-semibold leading-tight text-[var(--ink)]">Digifluence</div>
+              <div className="text-[13px] text-[var(--muted)]">Work Tracker</div>
+            </div>
+          </div>
+          <span className="rounded-[8px] bg-[var(--medium-bg)] px-2.5 py-1 text-xs font-semibold text-[var(--medium-fg)]">
+            Workspace
+          </span>
         </div>
-        <Illustration />
-        <p className="mb-3 text-center text-[13px] font-semibold text-ink">Tap your name to log in</p>
-        <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted"><ShieldCheck size={14} /> Admin</div>
-        <div className="space-y-2">{admins.map((p) => <Person key={p.id} p={p} />)}</div>
-        <div className="mb-2 mt-5 text-xs font-semibold uppercase tracking-wide text-muted">Employees</div>
-        <div className="space-y-2">{emps.map((p) => <Person key={p.id} p={p} />)}</div>
-        <p className="mt-6 text-center text-xs text-muted">Password sign-in is turned off for this pilot. Tap-to-login identifies you automatically.</p>
+
+        {/* Inner Card */}
+        <div className="rounded-[16px] border border-[var(--border-soft)] bg-[var(--card)] p-6 shadow-[var(--shadow-card)] sm:p-7">
+          <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.015em] text-[var(--ink)]">
+            Sign in to your account
+          </h1>
+          <p className="mt-1.5 text-[14px] text-[var(--muted)]">
+            Track project hours, stages, and team deliverables in one place.
+          </p>
+
+          {error && (
+            <div
+              role="alert"
+              className="mt-4 rounded-[12px] border border-[var(--low-border)] bg-[var(--low-bg)] px-3.5 py-2.5 text-[13px] font-medium text-[var(--low-fg)]"
+            >
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={submit} className="mt-5 space-y-4" noValidate>
+            <Field label="Work email" required>
+              <div className="relative">
+                <Mail size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
+                <Input
+                  type="email"
+                  autoComplete="email"
+                  placeholder="name@digifluence.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="pl-10"
+                  required
+                />
+              </div>
+            </Field>
+
+            <Field label="Password" required>
+              <div className="relative">
+                <Lock size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
+                <Input
+                  type={showPass ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="pl-10 pr-11"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPass((v) => !v)}
+                  aria-label={showPass ? 'Hide password' : 'Show password'}
+                  className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--muted)] transition hover:bg-[var(--tile)] hover:text-[var(--ink)]"
+                >
+                  {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+            </Field>
+
+            <div className="flex items-center justify-between pt-0.5 text-[13px]">
+              <label className="flex cursor-pointer items-center gap-2 text-[var(--muted)] select-none">
+                <input
+                  type="checkbox"
+                  checked={remember}
+                  onChange={(e) => setRemember(e.target.checked)}
+                  className="h-4 w-4 rounded border-[var(--border-soft)] accent-[var(--brand-btn)]"
+                />
+                Keep me signed in
+              </label>
+              <span className="text-[12px] text-[var(--muted-2)]">Contact admin for access</span>
+            </div>
+
+            <Button type="submit" block size="lg" disabled={loading} className="mt-2">
+              {loading ? 'Signing in…' : 'Sign in'}
+            </Button>
+          </form>
+        </div>
+
+        <p className="mt-4 text-center text-[12px] text-[var(--muted)]">
+          Protected workspace · Offline-ready sync
+        </p>
       </div>
     </div>
   )

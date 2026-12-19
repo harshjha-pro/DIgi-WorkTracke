@@ -35,11 +35,11 @@ export default function Corrections() {
                   <div className="mt-1 flex flex-wrap items-center gap-1 text-xs">
                     {c.kind !== 'add' && <span className="rounded bg-bg px-1.5 py-0.5 line-through decoration-red-400">{describe(c.original)}</span>}
                     {c.kind === 'edit' && <ArrowRight size={12} className="text-muted" />}
-                    {c.kind !== 'delete' && <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-emerald-800">{describe(c.proposed)}</span>}
+                    {c.kind !== 'delete' && <span className="rounded-[8px] bg-[var(--high-bg)] px-1.5 py-0.5 text-[var(--high-fg)]">{describe(c.proposed)}</span>}
                   </div>
                   <div className="mt-1 text-xs text-muted">“{c.reason}” · submitted {fmtDateTime(c.created_at)}</div>
                   {c.admin_comment && <div className="text-xs text-muted">Admin: {c.admin_comment}</div>}
-                  {h.length > 0 && <div className="mt-1 text-[11px] text-violet-700">{h.length} other request(s) for this entry/day: {h.map((x) => `${x.status} (${fmtDate(x.created_at.slice(0, 10))})`).join(', ')}</div>}
+                  {h.length > 0 && <div className="mt-1 text-xs text-[var(--medium-fg)]">{h.length} other request(s) for this entry/day: {h.map((x) => `${x.status} (${fmtDate(x.created_at.slice(0, 10))})`).join(', ')}</div>}
                 </div>
                 {c.status === 'Pending' ? (
                   <div className="flex flex-col gap-1.5">

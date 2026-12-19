@@ -7,7 +7,7 @@ import { addDays, fmtDateTime, fmtLongDay, today } from '../../lib/dates'
 import { approvedLeaveOn, entriesOn, fmtH, isDateLocked, lockAt, projectLabel, sumH } from '../../lib/logic'
 import { weekStart } from '../../lib/dates'
 
-const DOT = ['#2453e6', '#8b5cf6', '#16a34a', '#f59e0b', '#06b6d4', '#ef4444']
+const DOT = ['#5C5AC2', '#1F7F46', '#A9ACF1', '#BE3A39', '#6F6F6C', '#4E6E58']
 
 export default function DayDetail() {
   const store = useStore()
@@ -34,7 +34,7 @@ export default function DayDetail() {
           <Clock size={30} className="text-navy" />
           <div>
             <div className="text-3xl font-bold text-navy">{fmtH(sumH(entries))}</div>
-            <div className="text-sm text-[#1f3a8a]">Total Hours{entries.length ? ` · ${entries.length} entr${entries.length === 1 ? 'y' : 'ies'}` : ''}</div>
+            <div className="text-sm text-[var(--muted)]">Total Hours{entries.length ? ` · ${entries.length} entr${entries.length === 1 ? 'y' : 'ies'}` : ''}</div>
           </div>
           {locked && <span className="ml-auto"><Pill tone="Locked"><Lock size={10} /> Locked</Pill></span>}
         </div>
@@ -60,8 +60,13 @@ export default function DayDetail() {
                     <div className="font-semibold">{projectLabel(e)}</div>
                     <div className="text-xs text-muted">{e.stage ?? 'Internal work'}{e.stage_completed && ' · ✓ stage completed'}</div>
                     <div className="mt-0.5 text-xs text-muted">{e.location}{e.description && ` · ${e.description}`}</div>
-                    {e.deliverable && <div className="mt-1 flex items-center gap-1 text-xs font-medium text-emerald-700"><PackageCheck size={12} /> {e.deliverable}</div>}
-                    {e.updated_by_role === 'admin' && <div className="mt-1 text-[11px] text-violet-700">Modified by Admin — {e.updated_by_name} · {fmtDateTime(e.updated_at)}</div>}
+                    {e.deliverable && <div className="mt-1 flex items-center gap-1 text-xs font-medium text-[var(--high-fg)]"><PackageCheck size={12} /> {e.deliverable}</div>}
+                    {e.deliverable_url && (
+                      <a href={e.deliverable_url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-[var(--medium-fg)] hover:underline">
+                        Open deliverable proof ↗
+                      </a>
+                    )}
+                    {e.updated_by_role === 'admin' && <div className="mt-1 text-xs text-[var(--medium-fg)]">Modified by Admin — {e.updated_by_name} · {fmtDateTime(e.updated_at)}</div>}
                     {pending && <div className="mt-1"><Pill tone="Pending Sync"><CloudUpload size={10} /> Pending Sync</Pill></div>}
                   </div>
                   <b className="shrink-0 text-[15px]">{fmtH(e.hours)}</b>

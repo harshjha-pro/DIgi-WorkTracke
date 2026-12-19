@@ -87,7 +87,7 @@ export default function Assignments() {
           <Card title="Projects">
             {projects.map((x) => (
               <label key={x.id} className="flex items-center gap-3 border-b border-line py-2.5 text-sm last:border-0">
-                <input type="checkbox" className="accent-[#2453e6]" checked={eDraft.includes(x.id)} onChange={() => setEDraft((d) => (d.includes(x.id) ? d.filter((y) => y !== x.id) : [...d, x.id]))} />
+                <input type="checkbox" className="accent-[var(--ink-soft)]" checked={eDraft.includes(x.id)} onChange={() => setEDraft((d) => (d.includes(x.id) ? d.filter((y) => y !== x.id) : [...d, x.id]))} />
                 <span className="flex-1"><b>{x.code}</b> {x.name}</span>
               </label>
             ))}

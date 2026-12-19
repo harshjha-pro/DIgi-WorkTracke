@@ -44,12 +44,12 @@ export default function Hours() {
     <Page title="Organization Work Entries" subtitle="View and correct any work entry across the organization"
       actions={<Button size="sm" variant="secondary" icon={<FileEdit size={14} />} onClick={() => nav('/admin/corrections')}>Corrections{pendingCorr ? ` (${pendingCorr})` : ''}</Button>}>
       <Card className="mb-3 grid grid-cols-2 gap-2 md:grid-cols-3">
-        <Select value={emp} onChange={(e) => setEmp(e.target.value)}><option value="">All Employees</option>{employees.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}</Select>
-        <Select value={proj} onChange={(e) => setProj(e.target.value)}><option value="">All Projects</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.code} — {p.name}</option>)}<optgroup label="Internal">{INTERNAL_CATEGORIES.map((c) => <option key={c} value={`c:${c}`}>{c}</option>)}</optgroup></Select>
-        <Select value={stage} onChange={(e) => setStage(e.target.value)}><option value="">All Stages</option>{stages.map((s) => <option key={s}>{s}</option>)}</Select>
-        <Select value={loc} onChange={(e) => setLoc(e.target.value)}><option value="">All Locations</option>{settings().locations.map((l) => <option key={l}>{l}</option>)}</Select>
-        <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
-        <Input type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} />
+        <Select aria-label="Filter by employee" value={emp} onChange={(e) => setEmp(e.target.value)}><option value="">All Employees</option>{employees.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}</Select>
+        <Select aria-label="Filter by project" value={proj} onChange={(e) => setProj(e.target.value)}><option value="">All Projects</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.code} — {p.name}</option>)}<optgroup label="Internal">{INTERNAL_CATEGORIES.map((c) => <option key={c} value={`c:${c}`}>{c}</option>)}</optgroup></Select>
+        <Select aria-label="Filter by stage" value={stage} onChange={(e) => setStage(e.target.value)}><option value="">All Stages</option>{stages.map((s) => <option key={s}>{s}</option>)}</Select>
+        <Select aria-label="Filter by location" value={loc} onChange={(e) => setLoc(e.target.value)}><option value="">All Locations</option>{settings().locations.map((l) => <option key={l}>{l}</option>)}</Select>
+        <Input aria-label="From date" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+        <Input aria-label="To date" type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} />
       </Card>
       <div className="mb-3 flex items-center justify-between gap-2">
         <span className="text-sm text-muted">{rows.length} entries · <b className="text-ink">{fmtH(sumH(rows))}</b></span>
@@ -62,16 +62,21 @@ export default function Hours() {
         {slice.length === 0 ? <Empty title="No entries match these filters" text="Try widening the date range or clearing a filter." /> : slice.map((e) => {
           const locked = isDateLocked(e.date)
           return (
-            <button key={e.id} onClick={() => setEdit(e)} className="flex w-full items-start gap-3 border-b border-line px-4 py-3 text-left last:border-0 hover:bg-bg">
+            <div key={e.id} role="button" tabIndex={0} onClick={() => setEdit(e)} onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); setEdit(e) } }} className="flex w-full cursor-pointer items-start gap-3 border-b border-[var(--border-soft)] px-4 py-3 text-left transition last:border-0 hover:bg-[var(--tile)]/60">
               <Avatar name={empName(e.employee_id)} size={32} />
-              <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-2 text-sm font-semibold">{empName(e.employee_id)} <span className="text-xs font-normal text-muted">{fmtDate(e.date)}</span>{locked && <Lock size={11} className="text-slate-400" />}</span>
-                <span className="block truncate text-xs text-ink">{projectLabel(e)} · {e.stage ?? 'Internal'}</span>
-                <span className="block truncate text-xs text-muted">{e.location}{e.description && ` · ${e.description}`}</span>
-                {e.updated_by_role === 'admin' && <span className="block text-[11px] text-violet-700">Modified by Admin — {e.updated_by_name}</span>}
-              </span>
-              <span className="flex flex-col items-end gap-1"><b className="text-sm">{fmtH(e.hours)}</b><Pencil size={13} className="text-muted" /></span>
-            </button>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 text-sm font-semibold text-[var(--ink)]">{empName(e.employee_id)} <span className="text-xs font-normal text-[var(--muted)]">{fmtDate(e.date)}</span>{locked && <Lock size={12} className="text-[var(--muted)]" />}</div>
+                <div className="truncate text-xs text-[var(--ink)]">{projectLabel(e)} · {e.stage ?? 'Internal'}</div>
+                <div className="truncate text-xs text-[var(--muted)]">{e.location}{e.description && ` · ${e.description}`}{e.deliverable && ` · ${e.deliverable}`}</div>
+                {e.deliverable_url && (
+                  <a href={e.deliverable_url} target="_blank" rel="noopener noreferrer" onClick={(ev) => ev.stopPropagation()} className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-[var(--medium-fg)] hover:underline">
+                    Proof link ↗
+                  </a>
+                )}
+                {e.updated_by_role === 'admin' && <div className="text-xs text-[var(--medium-fg)]">Modified by Admin — {e.updated_by_name}</div>}
+              </div>
+              <div className="flex flex-col items-end gap-1"><b className="font-mono-num text-sm text-[var(--ink)]">{fmtH(e.hours)}</b><Pencil size={13} className="text-[var(--muted)]" /></div>
+            </div>
           )
         })}
       </Card>
@@ -118,6 +123,7 @@ export function EditEntryModal({ entry, onClose }: { entry: WorkEntry; onClose: 
         </div>
         <Field label="Description"><Textarea rows={2} maxLength={150} value={e.description} onChange={(x) => setE({ ...e, description: x.target.value })} /></Field>
         <Field label="Deliverable"><Input value={e.deliverable} onChange={(x) => setE({ ...e, deliverable: x.target.value })} /></Field>
+        <Field label="Proof URL"><Input type="url" placeholder="https://..." value={e.deliverable_url ?? ''} onChange={(x) => setE({ ...e, deliverable_url: x.target.value })} /></Field>
         <div className="rounded-xl bg-bg p-3 text-xs text-muted">
           <div>Created: {fmtDateTime(entry.created_at)}</div>
           <div>Last modified: {fmtDateTime(entry.updated_at)} by {entry.updated_by_role === 'admin' ? `Admin — ${entry.updated_by_name}` : entry.updated_by_name}</div>

@@ -37,7 +37,7 @@ export default function Notifications() {
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-semibold">{n.title}</span>
               <span className="block text-xs text-muted">{n.body}</span>
-              <span className="mt-0.5 block text-[11px] text-muted">{timeAgo(n.created_at)}</span>
+              <span className="mt-0.5 block text-xs text-[var(--muted)]">{timeAgo(n.created_at)}</span>
             </span>
           </button>
         ))}

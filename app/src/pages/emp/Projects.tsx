@@ -49,7 +49,7 @@ export function MyProjects() {
                   <ChevronRight size={16} className="mt-1 text-muted" />
                 </div>
                 <Progress className="mt-3" value={p.allocated_hours ? used / p.allocated_hours : 0} color={ganttColor(p, used)} />
-                <div className="mt-1 flex justify-between text-[11px] text-muted"><span>{fmtH(used)} / {fmtH(p.allocated_hours)} used</span><span>{p.allocated_hours ? Math.round((used / p.allocated_hours) * 100) : 0}%</span></div>
+                <div className="mt-1 flex justify-between font-mono-num text-xs text-[var(--muted)]"><span>{fmtH(used)} / {fmtH(p.allocated_hours)} used</span><span>{p.allocated_hours ? Math.round((used / p.allocated_hours) * 100) : 0}%</span></div>
                 <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
                   <span><span className="block text-muted">My hours</span><b>{fmtH(mine)}</b></span>
                   <span><span className="block text-muted">Team</span><b>{team}</b></span>
@@ -64,7 +64,9 @@ export function MyProjects() {
   )
 }
 
-type Tab = 'gantt' | 'hours' | 'team' | 'timeline'
+import { TaskBoard } from '../../ui/TaskBoard'
+
+type Tab = 'gantt' | 'tasks' | 'hours' | 'team' | 'timeline'
 
 export function MyProjectDetail() {
   const store = useStore()
@@ -96,7 +98,8 @@ export function MyProjectDetail() {
         {p.description && <p className="mt-2 text-sm text-ink/80">{p.description}</p>}
         {p.status === 'archived' && <div className="mt-2"><Info tone="green">This project is completed and archived.</Info></div>}
       </Card>
-      <Tabs value={tab} onChange={setTab} tabs={[{ value: 'gantt', label: 'Gantt' }, { value: 'hours', label: 'Hours' }, { value: 'team', label: 'Team' }, { value: 'timeline', label: 'Timeline' }]} />
+      <Tabs value={tab} onChange={setTab} tabs={[{ value: 'gantt', label: 'Gantt' }, { value: 'tasks', label: 'Tasks' }, { value: 'hours', label: 'Hours' }, { value: 'team', label: 'Team' }, { value: 'timeline', label: 'Timeline' }]} />
+      {tab === 'tasks' && <div className="mt-4"><TaskBoard project={p} /></div>}
 
       {tab === 'gantt' && (
         <>
@@ -203,13 +206,13 @@ function TimelineTab({ p, stages, mine, onStage }: { p: Project; stages: ReturnT
   return (
     <>
       <Segmented className="mb-3" size="sm" value={view} onChange={setView} options={[{ value: 'stages', label: 'Stage milestones' }, { value: 'events', label: 'Activity' }]} />
-      {view === 'stages' ? <StageList stages={stages} onStage={onStage} extra={(s) => s.completedOn ? <div className="text-[11px] text-emerald-600">Completed on {fmtDate(s.completedOn, true)}</div> : null} /> : (
+      {view === 'stages' ? <StageList stages={stages} onStage={onStage} extra={(s) => s.completedOn ? <div className="text-xs text-[var(--high-fg)]">Completed on {fmtDate(s.completedOn, true)}</div> : null} /> : (
         <Card>
           {events.length === 0 ? <Empty title="Nothing on the timeline yet" /> : events.map((ev, i) => {
             const todayLine = ev.date > t && (i === 0 || events[i - 1].date <= t)
             return (
               <div key={i}>
-                {todayLine && <div className="my-1 flex items-center gap-2 text-[11px] font-semibold text-red-500"><span className="h-px flex-1 bg-red-300" />Today<span className="h-px flex-1 bg-red-300" /></div>}
+                {todayLine && <div className="my-1 flex items-center gap-2 text-xs font-semibold text-[var(--low-fg)]"><span className="h-px flex-1 bg-[var(--low-border)]" />Today<span className="h-px flex-1 bg-[var(--low-border)]" /></div>}
                 <div className="flex gap-3">
                   <div className="flex flex-col items-center">{ev.icon}{i < events.length - 1 && <span className="my-1 w-px flex-1 bg-line" />}</div>
                   <div className="pb-3">

@@ -50,7 +50,7 @@ export default function Archive() {
       ) : !p || !r ? <Card><Empty title="Select an archived project" /></Card> : (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <select value={sel} onChange={(e) => setSel(e.target.value)} className="h-10 rounded-xl border border-line bg-white px-3 text-sm">{archived.map((x) => <option key={x.id} value={x.id}>{x.code} — {x.name}</option>)}</select>
+            <select aria-label="Select archived project" value={sel} onChange={(e) => setSel(e.target.value)} className="h-10 rounded-xl border border-[var(--border-soft)] bg-[var(--card)] px-3 text-sm text-[var(--ink)]">{archived.map((x) => <option key={x.id} value={x.id}>{x.code} — {x.name}</option>)}</select>
             <Button size="sm" icon={<Download size={14} />} onClick={() => void downloadReport(p)}>Download Report</Button>
           </div>
           <Card title={`Project Report: ${p.code}`}>
@@ -66,7 +66,7 @@ export default function Archive() {
             <Card title="Work by Stage"><DonutCard data={r.by_stage.map((s) => ({ label: s.name, value: s.hours }))} center={fmtH(r.used)} /></Card>
             <Card title="Activity Trend"><LineChart points={r.by_month.map((m) => ({ label: m.label.slice(2), value: m.hours }))} /></Card>
             <Card title="Hours by employee"><HBars data={r.by_employee.map((e) => ({ label: e.name, value: e.hours }))} /></Card>
-            <Card title="Delivered work">{r.deliverables.length === 0 ? <p className="text-sm text-muted">No data recorded.</p> : r.deliverables.slice(-12).reverse().map((d, i) => <div key={i} className="border-b border-line py-1.5 text-sm last:border-0">{d.text}<div className="text-xs text-muted">{d.employee} · {fmtDate(d.date, true)}</div></div>)}</Card>
+            <Card title="Delivered work">{r.deliverables.length === 0 ? <p className="text-sm text-muted">No data recorded.</p> : r.deliverables.slice(-12).reverse().map((d, i) => <div key={i} className="border-b border-line py-1.5 text-sm last:border-0"><div>{d.text}</div>{d.url && <a href={d.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-medium text-[var(--medium-fg)] hover:underline">Proof link ↗</a>}<div className="text-xs text-muted">{d.employee} · {fmtDate(d.date, true)}</div></div>)}</Card>
           </div>
         </div>
       )}

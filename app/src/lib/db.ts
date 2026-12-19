@@ -248,16 +248,22 @@ class Store {
     const fresh = new Map<TableName, Row[]>()
     for (const t of TABLES) {
       const rows: Row[] = []
+      let skipOptional = false
       for (let from = 0; ; from += 1000) {
         const { data, error } = await this.client.from(t).select('*').range(from, from + 999)
         if (error) {
+          if (t === 'checkins' || t === 'tasks') {
+            skipOptional = true
+            break
+          }
           this.status = { ...this.status, error: `${t}: ${error.message}` }
           return false
         }
         rows.push(...(data as Row[]))
         if (!data || data.length < 1000) break
       }
-      fresh.set(t, rows)
+      if (!skipOptional) fresh.set(t, rows)
+      else fresh.set(t, Array.from(this.data.get(t)?.values() ?? []))
     }
     const pendingKeys = new Set(this.outbox.map((o) => `${o.table}:${o.id}`))
     for (const t of TABLES) {

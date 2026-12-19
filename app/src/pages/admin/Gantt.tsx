@@ -45,7 +45,7 @@ export function GanttPortfolio() {
                 {dated.map((p) => (
                   <button key={p.id} onClick={() => nav(`/admin/gantt/${p.id}`)} className="block h-14 w-full border-b border-line px-3 text-left">
                     <div className="truncate text-[13px] font-semibold">{p.name}</div>
-                    <div className="text-[11px] text-muted">{p.code}</div>
+                    <div className="font-mono-num text-xs text-[var(--muted)]">{p.code}</div>
                   </button>
                 ))}
               </div>

@@ -20,7 +20,7 @@ export default function GiveAchievements() {
       <div className="grid gap-4 md:grid-cols-2">
         <Card title="Award an Achievement" className="space-y-4">
           <Field label="Employee" required>
-            <Select value={emp} onChange={(e) => setEmp(e.target.value)}><option value="">Select employee</option>{emps.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}</Select>
+            <Select aria-label="Select employee" value={emp} onChange={(e) => setEmp(e.target.value)}><option value="">Select employee</option>{emps.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}</Select>
           </Field>
           <Field label="Badge (optional)">
             <div className="grid grid-cols-3 gap-2">{BADGES.map((b) => <BadgeTile key={b} name={b} selected={badge === b} onClick={() => setBadge(badge === b ? null : b)} />)}</div>

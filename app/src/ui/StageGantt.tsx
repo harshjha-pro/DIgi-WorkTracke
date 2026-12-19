@@ -5,7 +5,7 @@ import { addDays, daysBetween, fmtDate, today } from '../lib/dates'
 import { fmtH, healthOf, HEALTH_COLORS, projectStageDays, projectUsed, sumH, templateStages, type Health } from '../lib/logic'
 import type { Project, WorkEntry } from '../lib/types'
 
-export const DELAYED = '#dc2626'
+export const DELAYED = 'var(--low-fg)'
 export function ganttColor(p: Project, used = projectUsed(p.id)) {
   const h = healthOf(p, used)
   if (h !== 'Completed' && p.end_date && today() > p.end_date) return DELAYED
@@ -27,7 +27,7 @@ export function Axis({ from, to, W }: { from: string; to: string; W: number }) {
   for (let d = from; d <= to; d = addDays(d, total > 120 ? 14 : 7)) ticks.push(d)
   const t = today()
   return (
-    <div className="relative h-6 border-b border-line text-[10px] text-muted" style={{ width: W }}>
+    <div className="relative h-6 border-b border-line text-xs text-muted" style={{ width: W }}>
       {ticks.map((d) => <span key={d} className="absolute top-1" style={{ left: (daysBetween(from, d) / total) * W }}>{fmtDate(d)}</span>)}
       {t >= from && t <= to && <span className="absolute -bottom-px h-2 w-0.5 bg-red-500" style={{ left: (daysBetween(from, t) / total) * W }} />}
     </div>
@@ -80,7 +80,7 @@ export function StageTimeline({ project: p, stages, onStage, W = 560 }: { projec
                     {s.ps && s.pe ? (
                       <div className="absolute top-2.5 h-4 rounded-full" style={{ left: x(s.ps), width: Math.max(4, x(addDays(s.pe, 1)) - x(s.ps)), background: sc + '40', border: `1.5px solid ${sc}` }} />
                     ) : (
-                      <span className="absolute left-2 top-2.5 text-[11px] italic text-muted">Duration not set</span>
+                      <span className="absolute left-2 top-2.5 text-xs italic text-muted">Duration not set</span>
                     )}
                     {s.as && s.ae && <div className="absolute top-8 h-1.5 rounded-full bg-ink/60" style={{ left: x(s.as), width: Math.max(3, x(addDays(s.ae, 1)) - x(s.as)) }} title={`Actual ${fmtDate(s.as)} – ${fmtDate(s.ae)} · ${fmtH(s.hours)}`} />}
                   </button>
@@ -95,7 +95,7 @@ export function StageTimeline({ project: p, stages, onStage, W = 560 }: { projec
 }
 
 export function StageIcon({ status, size = 22 }: { status: StageStatus; size?: number }) {
-  return status === 'Completed' ? <CheckCircle2 size={size} className="shrink-0 text-emerald-500" /> : status === 'In Progress' ? <CircleDot size={size} className="shrink-0 text-brand" /> : <Circle size={size} className="shrink-0 text-[#c3c9d8]" />
+  return status === 'Completed' ? <CheckCircle2 size={size} className="shrink-0 text-[var(--high-fg)]" /> : status === 'In Progress' ? <CircleDot size={size} className="shrink-0 text-[var(--indigo)]" /> : <Circle size={size} className="shrink-0 text-[var(--muted-2)]" />
 }
 
 export function StageList({ stages, onStage, extra }: { stages: StageRow[]; onStage?: (name: string) => void; extra?: (s: StageRow) => ReactNode }) {
@@ -110,7 +110,7 @@ export function StageList({ stages, onStage, extra }: { stages: StageRow[]; onSt
           <div className="pb-2">
             <div className="text-sm font-semibold">{s.name}</div>
             <div className={cx('text-xs', s.status === 'Completed' ? 'text-emerald-600' : s.status === 'In Progress' ? 'text-brand' : 'text-muted')}>{s.status}{s.hours ? ` · ${fmtH(s.hours)}` : ''}</div>
-            <div className="text-[11px] text-muted">Planned: {s.ps ? `${fmtDate(s.ps)} – ${fmtDate(s.pe)}` : 'Duration not set'}{s.as ? ` · Actual: ${fmtDate(s.as)} – ${fmtDate(s.ae)}` : ''}</div>
+            <div className="text-xs text-muted">Planned: {s.ps ? `${fmtDate(s.ps)} – ${fmtDate(s.pe)}` : 'Duration not set'}{s.as ? ` · Actual: ${fmtDate(s.as)} – ${fmtDate(s.ae)}` : ''}</div>
             {extra?.(s)}
           </div>
         </button>

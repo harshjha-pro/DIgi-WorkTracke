@@ -10,13 +10,13 @@ import { INTERNAL_CATEGORIES, type WorkEntry } from '../../lib/types'
 
 const CHIPS = ['UI changes', 'Client revision', 'Bug fixing', 'Research', 'Meeting', 'Testing', 'Deployment']
 type Mode = 'Today' | 'Yesterday' | 'Select Date' | 'Multiple Dates'
-interface RowState { key: string; sel: string; stage: string; hours: number; minutes: number; description: string; deliverable: string; stage_completed: boolean }
+interface RowState { key: string; sel: string; stage: string; hours: number; minutes: number; description: string; deliverable: string; deliverable_url: string; stage_completed: boolean }
 
 let k = 0
-const blank = (): RowState => ({ key: String(++k), sel: '', stage: '', hours: 0, minutes: 0, description: '', deliverable: '', stage_completed: false })
+const blank = (): RowState => ({ key: String(++k), sel: '', stage: '', hours: 0, minutes: 0, description: '', deliverable: '', deliverable_url: '', stage_completed: false })
 const fromEntry = (e: WorkEntry): RowState => ({
   key: String(++k), sel: e.project_id ? `p:${e.project_id}` : `c:${e.category}`, stage: e.stage ?? '', hours: Math.floor(e.hours),
-  minutes: Math.round((e.hours % 1) * 60), description: e.description, deliverable: e.deliverable, stage_completed: false,
+  minutes: Math.round((e.hours % 1) * 60), description: e.description, deliverable: e.deliverable, deliverable_url: e.deliverable_url ?? '', stage_completed: false,
 })
 
 export default function AddWork() {
@@ -79,7 +79,7 @@ export default function AddWork() {
         const isP = r.sel.startsWith('p:')
         saveOwnEntry({
           date: d, project_id: isP ? r.sel.slice(2) : null, category: isP ? null : r.sel.slice(2), stage: isP ? r.stage : null,
-          hours: rowHours(r), description: r.description.trim(), location, deliverable: r.deliverable.trim(), stage_completed: isP && r.stage_completed,
+          hours: rowHours(r), description: r.description.trim(), location, deliverable: r.deliverable.trim(), deliverable_url: r.deliverable_url.trim(), stage_completed: isP && r.stage_completed,
         }, editId ?? undefined)
         count++
       }
@@ -113,9 +113,9 @@ export default function AddWork() {
 
         {beforeJoin && <Info tone="red">You can't log work before your join date ({fmtDate(u.join_date, true)}).</Info>}
         {lockedDates.length > 0 ? (
-          <Card className="border-slate-200 bg-slate-50">
+          <Card className="bg-[var(--tile)]">
             <div className="flex items-start gap-3">
-              <Lock className="mt-0.5 text-slate-500" size={20} />
+              <Lock className="mt-0.5 text-[var(--muted)]" size={20} />
               <div className="flex-1">
                 <div className="font-semibold">This week is locked</div>
                 <p className="text-sm text-muted">Entries for {lockedDates.map((d) => fmtDay(d)).join(', ')} can no longer be edited. Ask Admin to fix it with a correction request.</p>
@@ -148,7 +148,7 @@ export default function AddWork() {
 
             {single && (
               <div className="flex items-center justify-between rounded-xl bg-brand-50 px-4 py-3 text-sm">
-                <span className="text-[#1f3a8a]">Running total for {fmtDate(single)}</span>
+                <span className="font-medium text-[var(--ink)]">Running total for {fmtDate(single)}</span>
                 <b className="text-lg text-navy">{fmtH(dayTotal)}</b>
               </div>
             )}
@@ -241,6 +241,9 @@ function EntryRow({ r, index, total, projects, editId, onChange, onRemove, multi
       </Field>
       <Field label="Deliverable / Output (Optional)" hint="e.g. “Fixed 7 bugs”, “Deployed version 2.1”">
         <Input maxLength={150} placeholder="What did you deliver?" value={r.deliverable} onChange={(e) => onChange({ deliverable: e.target.value })} />
+      </Field>
+      <Field label="Proof URL (Optional)" hint="Link to Figma, GitHub PR, Loom, or staging build">
+        <Input type="url" maxLength={300} placeholder="https://..." value={r.deliverable_url} onChange={(e) => onChange({ deliverable_url: e.target.value })} />
       </Field>
       {isP && r.stage && (
         <div className="flex items-center justify-between gap-3">

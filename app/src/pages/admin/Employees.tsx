@@ -44,7 +44,7 @@ export function EmployeesList() {
               <button onClick={() => setMenu(menu === e.id ? null : e.id)} className="rounded-lg p-1.5 hover:bg-bg" aria-label="Actions"><MoreVertical size={16} /></button>
               {menu === e.id && (
                 <>
-                  <div className="fixed inset-0 z-10" onClick={() => setMenu(null)} />
+                  <button type="button" aria-label="Close employee menu" className="fixed inset-0 z-10 cursor-default bg-transparent" onClick={() => setMenu(null)} />
                   <div className="absolute right-0 z-20 w-44 rounded-xl border border-line bg-white p-1 shadow-lg">
                     <button className="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-bg" onClick={() => nav(`/admin/employees/${e.id}`)}>View Employee</button>
                     <button className="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-bg" onClick={() => nav(`/admin/hours?emp=${e.id}`)}>View Entries</button>
