@@ -12,7 +12,7 @@
   --ink-soft: #1E293B;
   --ink-on-action: #FFFFFF;
   --muted: #475569;
-  --muted-2: #64748B;
+  --muted-2: #5B6B82;
 
   /* Brand & Action (Cobalt Royal Blue) */
   --brand-btn: #2563EB;
@@ -20,19 +20,32 @@
 
   /* Status & Accent */
   --emerald: #059669;
+  --emerald-btn: #047857;
+  --emerald-btn-hover: #065F46;
   --indigo: #2563EB;
   --lilac-500: #818CF8;
   --lilac-400: #A5B4FC;
   --lilac-badge: #DBEAFE;
   --medium-bg: #EFF6FF;
   --medium-fg: #1D4ED8;
+  --medium-border: #BFDBFE;
   --high-bg: #ECFDF5;
   --high-fg: #047857;
+  --high-border: #A7F3D0;
   --warn-bg: #FFFBEB;
   --warn-fg: #B45309;
+  --warn-border: #FDE68A;
+  --orange: #EA580C;
+  --orange-bg: #FFF7ED;
+  --orange-fg: #C2410C;
+  --orange-border: #FDBA74;
+  --orange-btn: #C2410C;
+  --orange-btn-hover: #9A3412;
   --low-bg: #FFF1F2;
   --low-fg: #BE123C;
   --low-border: #FECDD3;
+  --red-btn: #DC2626;
+  --red-btn-hover: #B91C1C;
   --success: #059669;
   --success-text: #047857;
 
@@ -66,20 +79,33 @@
   --ink-soft: #E2E8F0;
   --ink-on-action: #FFFFFF;
   --muted: #94A3B8;
-  --muted-2: #64748B;
+  --muted-2: #8E9DB2;
   --brand-btn: #2563EB;
   --brand-btn-hover: #1D4ED8;
   --emerald: #34D399;
+  --emerald-btn: #047857;
+  --emerald-btn-hover: #065F46;
   --indigo: #60A5FA;
   --medium-bg: rgba(59, 130, 246, 0.18);
   --medium-fg: #93C5FD;
+  --medium-border: rgba(59, 130, 246, 0.35);
   --high-bg: rgba(16, 185, 129, 0.16);
   --high-fg: #6EE7B7;
+  --high-border: rgba(16, 185, 129, 0.32);
   --warn-bg: rgba(245, 158, 11, 0.18);
   --warn-fg: #FCD34D;
+  --warn-border: rgba(245, 158, 11, 0.35);
+  --orange: #FB923C;
+  --orange-bg: rgba(234, 88, 12, 0.20);
+  --orange-fg: #FDBA74;
+  --orange-border: rgba(251, 146, 60, 0.35);
+  --orange-btn: #C2410C;
+  --orange-btn-hover: #9A3412;
   --low-bg: rgba(244, 63, 94, 0.18);
   --low-fg: #FDA4AF;
   --low-border: rgba(251, 113, 133, 0.32);
+  --red-btn: #DC2626;
+  --red-btn-hover: #B91C1C;
   --success: #34D399;
   --success-text: #6EE7B7;
   --border-soft: rgba(248, 250, 252, 0.09);
@@ -100,9 +126,15 @@
   --color-brand-50: var(--medium-bg);
   --color-brand-100: var(--medium-bg);
   --color-emerald: var(--emerald);
+  --color-emerald-btn: var(--emerald-btn);
   --color-indigo: var(--indigo);
   --color-warn-bg: var(--warn-bg);
   --color-warn-fg: var(--warn-fg);
+  --color-orange: var(--orange);
+  --color-orange-bg: var(--orange-bg);
+  --color-orange-fg: var(--orange-fg);
+  --color-orange-border: var(--orange-border);
+  --color-red-btn: var(--red-btn);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-muted-2: var(--muted-2);
@@ -166,6 +198,7 @@ input, select, textarea, button {
   color: var(--ink);
   font-size: 13px;
   font-weight: 500;
+  cursor: pointer;
   transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease), color 0.15s var(--ease);
 }
 .folder-tab:hover {

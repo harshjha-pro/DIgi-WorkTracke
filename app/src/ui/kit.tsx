@@ -15,21 +15,25 @@ export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Bool
 export function Page({ title, subtitle, back, actions, children, icon }: { title: string; subtitle?: string; back?: string | boolean; actions?: ReactNode; children: ReactNode; icon?: ReactNode }) {
   const nav = useNavigate()
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pb-24 pt-5 anim-in sm:px-6 md:px-8 md:pb-10 md:pt-7">
+    <div className="mx-auto w-full max-w-[1440px] px-4 pt-4 pb-20 anim-in sm:px-6 sm:pt-5 md:px-8 md:pb-8">
       {back && (
-        <button onClick={() => (typeof back === 'string' ? nav(back) : nav(-1))} className="mb-3 inline-flex items-center gap-1.5 rounded-[10px] px-2 py-1 text-[13px] font-medium text-[var(--muted)] transition hover:bg-[var(--tile)] hover:text-[var(--ink)]">
-          <ArrowLeft size={15} /> Back
+        <button
+          type="button"
+          onClick={() => (typeof back === 'string' ? nav(back) : nav(-1))}
+          className="mb-3 inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] border border-[var(--border-soft)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--ink)] transition hover:border-[var(--border-hover)] hover:bg-[var(--tile)]"
+        >
+          <ArrowLeft size={14} /> Back
         </button>
       )}
-      <div className="mb-5 flex items-start justify-between gap-3">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-2.5">
-          {icon && <div className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-[var(--tile)] text-[var(--ink)]">{icon}</div>}
+          {icon && <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] border border-[var(--border-soft)] bg-[var(--tile)] text-[var(--ink)]">{icon}</div>}
           <div className="min-w-0">
-            <h1 className="text-[22px] font-medium leading-tight tracking-[-0.01em] text-[var(--ink)] sm:text-[26px]">{title}</h1>
-            {subtitle && <p className="mt-1 text-[14px] text-[var(--muted)]">{subtitle}</p>}
+            <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.015em] text-[var(--ink)] sm:text-[26px]">{title}</h1>
+            {subtitle && <p className="mt-0.5 text-[14px] text-[var(--muted)]">{subtitle}</p>}
           </div>
         </div>
-        {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+        {actions && <div className="flex max-w-full flex-wrap items-center gap-2">{actions}</div>}
       </div>
       {children}
     </div>
@@ -40,7 +44,7 @@ export function Card({ children, className, title, action, pad = true }: { child
   return (
     <section className={cx('rounded-[16px] border border-[var(--border-soft)] bg-[var(--card)] shadow-[var(--shadow-card)] transition-colors', pad && 'p-4 sm:p-5', className)}>
       {(title || action) && (
-        <div className={cx('mb-3 flex items-center justify-between gap-2', !pad && 'px-4 pt-4 sm:px-5 sm:pt-5')}>
+        <div className={cx('mb-3 flex flex-wrap items-center justify-between gap-2', !pad && 'px-4 pt-4 sm:px-5 sm:pt-5')}>
           <h2 className="text-[16px] font-semibold text-[var(--ink)]">{title}</h2>
           {action}
         </div>
@@ -50,19 +54,20 @@ export function Card({ children, className, title, action, pad = true }: { child
   )
 }
 
-type BtnVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success' | 'outline'
+export type BtnVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success' | 'warning' | 'outline'
 export function Button({ variant = 'primary', size = 'md', className, icon, children, block, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: BtnVariant; size?: 'sm' | 'md' | 'lg'; icon?: ReactNode; block?: boolean }) {
   const v: Record<BtnVariant, string> = {
-    primary: 'bg-[var(--brand-btn)] text-[var(--ink-on-action)] hover:bg-[var(--brand-btn-hover)] shadow-xs',
-    secondary: 'bg-[var(--panel)] text-[var(--ink)] border border-[var(--border-soft)] hover:bg-[var(--tile)] hover:border-[var(--border-hover)]',
-    outline: 'border border-[var(--border-soft)] text-[var(--ink)] bg-[var(--card)] hover:bg-[var(--tile)] hover:border-[var(--border-hover)]',
-    ghost: 'text-[var(--ink)] hover:bg-[var(--tile)]',
-    danger: 'bg-[var(--low-bg)] text-[var(--low-fg)] border border-[var(--low-border)] hover:opacity-90',
-    success: 'bg-[var(--high-bg)] text-[var(--high-fg)] hover:opacity-90',
+    primary: 'bg-[var(--brand-btn)] text-[var(--ink-on-action)] border border-transparent hover:bg-[var(--brand-btn-hover)] shadow-xs',
+    success: 'bg-[var(--emerald-btn)] text-white border border-transparent hover:bg-[var(--emerald-btn-hover)] shadow-xs',
+    warning: 'bg-[var(--orange-bg)] text-[var(--orange-fg)] border border-[var(--orange-border)] hover:bg-[var(--orange-btn)] hover:text-white hover:border-[var(--orange-btn)]',
+    danger: 'bg-[var(--low-bg)] text-[var(--low-fg)] border border-[var(--low-border)] hover:bg-[var(--red-btn)] hover:text-white hover:border-[var(--red-btn)]',
+    secondary: 'bg-[var(--panel)] text-[var(--ink)] border border-[var(--border-hover)] hover:bg-[var(--tile)] hover:border-[var(--ink-soft)]/30 shadow-2xs',
+    outline: 'bg-[var(--card)] text-[var(--ink)] border border-[var(--border-hover)] hover:bg-[var(--tile)] hover:border-[var(--brand-btn)]/45',
+    ghost: 'bg-[var(--tile)]/55 text-[var(--ink)] border border-[var(--border-soft)] hover:border-[var(--border-hover)] hover:bg-[var(--tile)]',
   }
   const s = { sm: 'h-9 px-3.5 text-[13px] rounded-[10px]', md: 'h-10 px-4 text-[14px] rounded-[10px]', lg: 'h-11 px-5 text-[15px] rounded-[10px]' }[size]
   return (
-    <button {...rest} className={cx('inline-flex items-center justify-center gap-2 font-medium transition active:scale-[.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-btn)] disabled:cursor-not-allowed disabled:opacity-45', v[variant], s, block && 'w-full', className)}>
+    <button type="button" {...rest} className={cx('inline-flex cursor-pointer items-center justify-center gap-2 font-medium transition active:scale-[.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-btn)] disabled:cursor-not-allowed disabled:opacity-45', v[variant], s, block && 'w-full', className)}>
       {icon}
       {children}
     </button>
@@ -113,7 +118,7 @@ export function Segmented<T extends string>({ value, onChange, options, classNam
         const on = val === value
         return (
           <button type="button" key={val} onClick={() => onChange(val)}
-            className={cx('rounded-[10px] border font-medium transition active:scale-[.98]', size === 'sm' ? 'h-9 px-3 text-[13px]' : 'h-10 px-4 text-[14px]', on ? 'border-[var(--brand-btn)] bg-[var(--brand-btn)] text-[var(--ink-on-action)]' : 'border-[var(--border-soft)] bg-[var(--card)] text-[var(--ink)] hover:bg-[var(--tile)] hover:border-[var(--border-hover)]')}>
+            className={cx('cursor-pointer rounded-[10px] border font-medium transition active:scale-[.98]', size === 'sm' ? 'h-9 px-3 text-[13px]' : 'h-10 px-4 text-[14px]', on ? 'border-[var(--brand-btn)] bg-[var(--brand-btn)] text-[var(--ink-on-action)] shadow-2xs' : 'border-[var(--border-soft)] bg-[var(--card)] text-[var(--ink)] hover:bg-[var(--tile)] hover:border-[var(--border-hover)]')}>
             {label}
           </button>
         )
@@ -129,7 +134,7 @@ export function Tabs<T extends string>({ value, onChange, tabs }: { value: T; on
         const active = value === t.value
         return (
           <button type="button" role="tab" aria-selected={active} key={t.value} onClick={() => onChange(t.value)}
-            className={cx('shrink-0 rounded-[10px] px-3.5 py-2 text-[14px] font-medium transition', active ? 'bg-[var(--medium-bg)] font-semibold text-[var(--medium-fg)]' : 'text-[var(--muted)] hover:bg-[var(--tile)] hover:text-[var(--ink)]')}>
+            className={cx('shrink-0 cursor-pointer rounded-[10px] border px-3.5 py-2 text-[14px] font-medium transition', active ? 'border-[var(--medium-border)] bg-[var(--medium-bg)] font-semibold text-[var(--medium-fg)]' : 'border-transparent text-[var(--muted)] hover:border-[var(--border-soft)] hover:bg-[var(--tile)] hover:text-[var(--ink)]')}>
             {t.label}
           </button>
         )
@@ -138,30 +143,40 @@ export function Tabs<T extends string>({ value, onChange, tabs }: { value: T; on
   )
 }
 
+export type PillTone = 'orange' | 'red' | 'green' | 'amber' | 'indigo' | 'muted' | 'sky' | 'violet' | (string & {})
+
 const PILL: Record<string, string> = {
-  Pending: 'bg-[var(--medium-bg)] text-[var(--medium-fg)]',
-  Approved: 'bg-[var(--high-bg)] text-[var(--high-fg)]',
+  orange: 'bg-[var(--orange-bg)] text-[var(--orange-fg)] border border-[var(--orange-border)]',
+  red: 'bg-[var(--low-bg)] text-[var(--low-fg)] border border-[var(--low-border)]',
+  green: 'bg-[var(--high-bg)] text-[var(--high-fg)] border border-[var(--high-border)]',
+  amber: 'bg-[var(--warn-bg)] text-[var(--warn-fg)] border border-[var(--warn-border)]',
+  indigo: 'bg-[var(--medium-bg)] text-[var(--medium-fg)] border border-[var(--medium-border)]',
+  sky: 'bg-[var(--medium-bg)] text-[var(--medium-fg)] border border-[var(--medium-border)]',
+  violet: 'bg-[var(--medium-bg)] text-[var(--medium-fg)] border border-[var(--medium-border)]',
+  muted: 'bg-[var(--tile)] text-[var(--muted)] border border-[var(--border-soft)]',
+  Pending: 'bg-[var(--orange-bg)] text-[var(--orange-fg)] border border-[var(--orange-border)]',
+  Approved: 'bg-[var(--high-bg)] text-[var(--high-fg)] border border-[var(--high-border)]',
   Rejected: 'bg-[var(--low-bg)] text-[var(--low-fg)] border border-[var(--low-border)]',
-  Open: 'bg-[var(--medium-bg)] text-[var(--medium-fg)]',
-  'In Progress': 'bg-[var(--medium-bg)] text-[var(--medium-fg)]',
-  Resolved: 'bg-[var(--high-bg)] text-[var(--high-fg)]',
-  Closed: 'bg-[var(--tile)] text-[var(--muted)]',
-  Active: 'bg-[var(--high-bg)] text-[var(--high-fg)]',
-  Offboarded: 'bg-[var(--tile)] text-[var(--muted)]',
-  Archived: 'bg-[var(--tile)] text-[var(--muted)]',
-  'On Track': 'bg-[var(--high-bg)] text-[var(--high-fg)]',
-  'At Risk': 'bg-[var(--medium-bg)] text-[var(--medium-fg)]',
+  Open: 'bg-[var(--medium-bg)] text-[var(--medium-fg)] border border-[var(--medium-border)]',
+  'In Progress': 'bg-[var(--medium-bg)] text-[var(--medium-fg)] border border-[var(--medium-border)]',
+  Resolved: 'bg-[var(--high-bg)] text-[var(--high-fg)] border border-[var(--high-border)]',
+  Closed: 'bg-[var(--tile)] text-[var(--muted)] border border-[var(--border-soft)]',
+  Active: 'bg-[var(--high-bg)] text-[var(--high-fg)] border border-[var(--high-border)]',
+  Offboarded: 'bg-[var(--tile)] text-[var(--muted)] border border-[var(--border-soft)]',
+  Archived: 'bg-[var(--tile)] text-[var(--muted)] border border-[var(--border-soft)]',
+  'On Track': 'bg-[var(--high-bg)] text-[var(--high-fg)] border border-[var(--high-border)]',
+  'At Risk': 'bg-[var(--warn-bg)] text-[var(--warn-fg)] border border-[var(--warn-border)]',
   'Over Budget': 'bg-[var(--low-bg)] text-[var(--low-fg)] border border-[var(--low-border)]',
-  Completed: 'bg-[var(--high-bg)] text-[var(--high-fg)]',
-  Locked: 'bg-[var(--tile)] text-[var(--muted)]',
-  'Pending Sync': 'bg-[var(--medium-bg)] text-[var(--medium-fg)]',
-  High: 'bg-[var(--high-bg)] text-[var(--high-fg)]',
-  Medium: 'bg-[var(--medium-bg)] text-[var(--medium-fg)]',
+  Completed: 'bg-[var(--high-bg)] text-[var(--high-fg)] border border-[var(--high-border)]',
+  Locked: 'bg-[var(--tile)] text-[var(--muted)] border border-[var(--border-soft)]',
+  'Pending Sync': 'bg-[var(--orange-bg)] text-[var(--orange-fg)] border border-[var(--orange-border)]',
+  High: 'bg-[var(--high-bg)] text-[var(--high-fg)] border border-[var(--high-border)]',
+  Medium: 'bg-[var(--medium-bg)] text-[var(--medium-fg)] border border-[var(--medium-border)]',
   Low: 'bg-[var(--low-bg)] text-[var(--low-fg)] border border-[var(--low-border)]',
 }
-export function Pill({ children, tone }: { children: ReactNode; tone?: string }) {
+export function Pill({ children, tone }: { children: ReactNode; tone?: PillTone }) {
   const key = tone ?? (typeof children === 'string' ? children : '')
-  return <span className={cx('inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-[10px] px-2.5 text-[13px] font-medium', PILL[key] ?? 'bg-[var(--tile)] text-[var(--ink)]')}>{children}</span>
+  return <span className={cx('inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-[10px] px-2.5 text-[13px] font-medium', PILL[key] ?? 'border border-[var(--border-soft)] bg-[var(--tile)] text-[var(--ink)]')}>{children}</span>
 }
 
 const AV = ['#2563EB', '#059669', '#4F46E5', '#D97706', '#0891B2', '#E11D48', '#334155', '#7C3AED']
@@ -187,23 +202,24 @@ export function Empty({ title, text, icon, action }: { title: string; text?: str
   )
 }
 
-export function Stat({ icon, value, label, tone = 'brand', onClick }: { icon: ReactNode; value: ReactNode; label: string; tone?: 'brand' | 'violet' | 'green' | 'amber' | 'red' | 'sky'; onClick?: () => void }) {
+export function Stat({ icon, value, label, tone = 'brand', onClick }: { icon: ReactNode; value: ReactNode; label: string; tone?: 'brand' | 'violet' | 'green' | 'amber' | 'orange' | 'red' | 'sky'; onClick?: () => void }) {
   const t = {
     brand: 'bg-[var(--tile)] text-[var(--ink)]',
     violet: 'bg-[var(--medium-bg)] text-[var(--medium-fg)]',
     green: 'bg-[var(--high-bg)] text-[var(--high-fg)]',
-    amber: 'bg-[var(--low-bg)] text-[var(--low-fg)]',
+    amber: 'bg-[var(--warn-bg)] text-[var(--warn-fg)]',
+    orange: 'bg-[var(--orange-bg)] text-[var(--orange-fg)]',
     red: 'bg-[var(--low-bg)] text-[var(--low-fg)]',
     sky: 'bg-[var(--medium-bg)] text-[var(--medium-fg)]',
   }[tone]
   return (
     <button type="button" onClick={onClick} disabled={!onClick}
-      className="rounded-[20px] border border-[var(--border-soft)] bg-[var(--card)] p-4 text-left shadow-[var(--shadow-card)] transition hover:-translate-y-0.5 hover:border-[var(--border-hover)] disabled:cursor-default disabled:hover:translate-y-0">
+      className={cx('rounded-[20px] border border-[var(--border-soft)] bg-[var(--card)] p-4 text-left shadow-[var(--shadow-card)] transition disabled:cursor-default disabled:hover:translate-y-0', onClick && 'cursor-pointer hover:-translate-y-0.5 hover:border-[var(--border-hover)]')}>
       <div className="mb-3 flex items-center gap-2">
         <span className={cx('flex h-8 w-8 items-center justify-center rounded-[10px]', t)}>{icon}</span>
         <span className="text-[12px] text-[var(--muted-2)]">{label}</span>
       </div>
-      <div className="text-[24px] font-medium leading-none text-[var(--ink)]">{value}</div>
+      <div className="font-mono-num text-[24px] font-medium leading-none text-[var(--ink)]">{value}</div>
     </button>
   )
 }
@@ -250,11 +266,11 @@ export function Toaster() {
     <div role="status" aria-live="polite" className="pointer-events-none fixed right-5 top-5 z-[60] flex flex-col items-end gap-2.5">
       {list.map((t) => (
         <div key={t.id} className="anim-in pointer-events-auto flex max-w-sm items-center gap-3 rounded-[16px] border border-[var(--border-soft)] bg-[var(--card)] p-3.5 shadow-[var(--shadow-toast)]">
-          <span className={cx('flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white', t.tone === 'ok' ? 'bg-[var(--success)]' : t.tone === 'warn' ? 'bg-[var(--medium-fg)]' : 'bg-[var(--low-fg)]')}>
+          <span className={cx('flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white', t.tone === 'ok' ? 'bg-[var(--emerald-btn)]' : t.tone === 'warn' ? 'bg-[var(--orange-btn)]' : 'bg-[var(--red-btn)]')}>
             {t.tone === 'ok' ? <Check size={15} strokeWidth={2.5} /> : <AlertTriangle size={14} />}
           </span>
           <div className="min-w-0">
-            <div className={cx('text-[14px] font-semibold leading-tight', t.tone === 'ok' ? 'text-[var(--success-text)]' : t.tone === 'warn' ? 'text-[var(--medium-fg)]' : 'text-[var(--low-fg)]')}>
+            <div className={cx('text-[14px] font-semibold leading-tight', t.tone === 'ok' ? 'text-[var(--high-fg)]' : t.tone === 'warn' ? 'text-[var(--orange-fg)]' : 'text-[var(--low-fg)]')}>
               {t.tone === 'ok' ? 'Done' : t.tone === 'warn' ? 'Notice' : 'Error'}
             </div>
             <div className="text-[13px] text-[var(--muted)]">{t.text}</div>
@@ -288,13 +304,13 @@ export function Confirm({ open, title, text, confirmLabel = 'Confirm', danger, o
 export function Pager({ page, pages, onPage, total, size }: { page: number; pages: number; onPage: (p: number) => void; total: number; size: number }) {
   if (total === 0) return null
   return (
-    <div className="mt-4 flex items-center justify-between text-[13px] text-[var(--muted)]">
-      <span>Showing {Math.min(total, (page - 1) * size + 1)}–{Math.min(total, page * size)} of {total}</span>
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-[13px] text-[var(--muted)]">
+      <span className="font-mono-num">Showing {Math.min(total, (page - 1) * size + 1)}–{Math.min(total, page * size)} of {total}</span>
       <div className="flex items-center gap-1.5">
-        <button disabled={page <= 1} onClick={() => onPage(page - 1)} className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-[var(--tile)] disabled:opacity-30"><ChevronLeft size={16} /></button>
-        <span className="rounded-[10px] bg-[var(--ink-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--ink-on-action)]">{page}</span>
-        <span>/ {pages}</span>
-        <button disabled={page >= pages} onClick={() => onPage(page + 1)} className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-[var(--tile)] disabled:opacity-30"><ChevronRight size={16} /></button>
+        <button type="button" aria-label="Previous page" disabled={page <= 1} onClick={() => onPage(page - 1)} className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--border-soft)] bg-[var(--card)] text-[var(--ink)] transition hover:border-[var(--border-hover)] hover:bg-[var(--tile)] disabled:cursor-not-allowed disabled:opacity-35"><ChevronLeft size={16} /></button>
+        <span className="font-mono-num rounded-[10px] bg-[var(--brand-btn)] px-2.5 py-1 text-xs font-semibold text-[var(--ink-on-action)]">{page}</span>
+        <span className="font-mono-num">/ {pages}</span>
+        <button type="button" aria-label="Next page" disabled={page >= pages} onClick={() => onPage(page + 1)} className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--border-soft)] bg-[var(--card)] text-[var(--ink)] transition hover:border-[var(--border-hover)] hover:bg-[var(--tile)] disabled:cursor-not-allowed disabled:opacity-35"><ChevronRight size={16} /></button>
       </div>
     </div>
   )
@@ -311,12 +327,13 @@ export function Row({ children, onClick, className }: { children: ReactNode; onC
   return onClick ? <button type="button" onClick={onClick} className={cls}>{children}</button> : <div className={cls}>{children}</div>
 }
 
-export function Info({ children, tone = 'blue', icon }: { children: ReactNode; tone?: 'blue' | 'amber' | 'red' | 'green'; icon?: ReactNode }) {
+export function Info({ children, tone = 'blue', icon }: { children: ReactNode; tone?: 'blue' | 'amber' | 'orange' | 'red' | 'green'; icon?: ReactNode }) {
   const t = {
-    blue: 'bg-[var(--medium-bg)] text-[var(--medium-fg)] border-transparent',
-    amber: 'bg-[var(--warn-bg)] text-[var(--warn-fg)] border-transparent',
+    blue: 'bg-[var(--medium-bg)] text-[var(--medium-fg)] border-[var(--medium-border)]',
+    amber: 'bg-[var(--warn-bg)] text-[var(--warn-fg)] border-[var(--warn-border)]',
+    orange: 'bg-[var(--orange-bg)] text-[var(--orange-fg)] border-[var(--orange-border)]',
     red: 'bg-[var(--low-bg)] text-[var(--low-fg)] border-[var(--low-border)]',
-    green: 'bg-[var(--high-bg)] text-[var(--high-fg)] border-transparent',
+    green: 'bg-[var(--high-bg)] text-[var(--high-fg)] border-[var(--high-border)]',
   }[tone]
   return <div className={cx('flex items-start gap-2.5 rounded-[14px] border px-3.5 py-2.5 text-[13px]', t)}>{icon}<div className="min-w-0 flex-1">{children}</div></div>
 }
@@ -324,7 +341,7 @@ export function Info({ children, tone = 'blue', icon }: { children: ReactNode; t
 export function Toggle({ checked, onChange, disabled }: { checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
   return (
     <button type="button" role="switch" aria-checked={checked} disabled={disabled} onClick={() => onChange(!checked)}
-      className={cx('relative h-6 w-11 shrink-0 rounded-full transition disabled:opacity-50', checked ? 'bg-[var(--brand-btn)]' : 'bg-[var(--muted-2)]/40')}>
+      className={cx('relative h-6 w-11 shrink-0 cursor-pointer rounded-full transition disabled:cursor-not-allowed disabled:opacity-50', checked ? 'bg-[var(--brand-btn)]' : 'bg-[var(--muted-2)]/40')}>
       <span className={cx('absolute top-0.5 h-5 w-5 rounded-full bg-[var(--card)] shadow transition', checked ? 'left-[22px]' : 'left-0.5')} />
     </button>
   )
