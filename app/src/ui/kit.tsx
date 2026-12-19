@@ -128,8 +128,8 @@ export function Tabs<T extends string>({ value, onChange, tabs }: { value: T; on
       {tabs.map((t) => {
         const active = value === t.value
         return (
-          <button role="tab" aria-selected={active} key={t.value} onClick={() => onChange(t.value)}
-            className={cx('shrink-0 rounded-[12px] px-3.5 py-2 text-[14px] font-medium transition', active ? 'bg-[var(--lilac-500)]/25 text-[var(--ink)]' : 'text-[var(--muted)] hover:bg-[var(--tile)] hover:text-[var(--ink)]')}>
+          <button type="button" role="tab" aria-selected={active} key={t.value} onClick={() => onChange(t.value)}
+            className={cx('shrink-0 rounded-[10px] px-3.5 py-2 text-[14px] font-medium transition', active ? 'bg-[var(--medium-bg)] font-semibold text-[var(--medium-fg)]' : 'text-[var(--muted)] hover:bg-[var(--tile)] hover:text-[var(--ink)]')}>
             {t.label}
           </button>
         )
