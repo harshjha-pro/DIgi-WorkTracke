@@ -165,7 +165,7 @@ export default function AdminHome() {
   const recentAwards = store.all('applause').sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 3)
 
   return (
-    <div className="mx-auto w-full max-w-[1400px] space-y-5 px-4 pb-24 pt-6 sm:px-6 md:px-8 md:pb-10">
+    <div className="w-full space-y-5 px-4 pb-28 pt-5 sm:px-6 lg:px-8 md:pb-14">
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
