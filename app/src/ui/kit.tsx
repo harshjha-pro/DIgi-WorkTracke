@@ -15,7 +15,7 @@ export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Bool
 export function Page({ title, subtitle, back, actions, children, icon }: { title: string; subtitle?: string; back?: string | boolean; actions?: ReactNode; children: ReactNode; icon?: ReactNode }) {
   const nav = useNavigate()
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 pt-4 pb-20 anim-in sm:px-6 sm:pt-5 md:px-8 md:pb-8">
+    <div className="w-full px-4 pt-4 pb-24 anim-in sm:px-6 sm:pt-5 lg:px-8 md:pb-12">
       {back && (
         <button
           type="button"
@@ -180,9 +180,21 @@ export function Pill({ children, tone }: { children: ReactNode; tone?: PillTone 
 }
 
 const AV = ['#2563EB', '#059669', '#4F46E5', '#D97706', '#0891B2', '#E11D48', '#334155', '#7C3AED']
-export function Avatar({ name, size = 36, className }: { name: string; size?: number; className?: string }) {
+export function Avatar({ name, src, size = 36, className }: { name: string; src?: string; size?: number; className?: string }) {
   const initials = name.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase()
   const h = [...name].reduce((a, c) => a + c.charCodeAt(0), 0)
+  if (src) {
+    return (
+      <img
+        src={src}
+        alt={name}
+        width={size}
+        height={size}
+        className={cx('inline-block shrink-0 rounded-full border border-[var(--border-soft)] object-cover', className)}
+        style={{ width: size, height: size }}
+      />
+    )
+  }
   return (
     <span className={cx('inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-white', className)}
       style={{ width: size, height: size, fontSize: size * 0.38, background: AV[h % AV.length] }}>

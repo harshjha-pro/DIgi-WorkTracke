@@ -105,7 +105,7 @@ export default function EmpHome() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 pb-24 pt-4 sm:px-6 md:px-8 md:pb-8 md:pt-5">
+    <div className="w-full px-4 pb-28 pt-4 sm:px-6 lg:px-8 md:pb-14 md:pt-5">
       {/* Compact Hero Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">

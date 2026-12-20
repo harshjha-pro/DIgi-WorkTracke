@@ -499,6 +499,49 @@ export function updateOwnLocation(loc: string) {
   audit('employee', u.id, 'default location changed', { to: loc })
 }
 
+export function updateOwnProfile(patch: { name: string; email: string; phone?: string; title?: string; avatar_url?: string }) {
+  const u = currentUser()!
+  const cleanName = patch.name.trim()
+  const cleanEmail = patch.email.trim().toLowerCase()
+  if (!cleanName) throw new Error('Full name is required.')
+  if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) throw new Error('Enter a valid work email address.')
+  const duplicate = store.all('employees').find((e) => e.id !== u.id && e.email.toLowerCase() === cleanEmail)
+  if (duplicate) throw new Error('That email address is already assigned to another team member.')
+
+  const oldEmail = u.email.toLowerCase()
+  if (oldEmail !== cleanEmail) {
+    const savedPasswords = readMap<string>(PASSWORDS_KEY)
+    if (savedPasswords[oldEmail]) {
+      savedPasswords[cleanEmail] = savedPasswords[oldEmail]
+      delete savedPasswords[oldEmail]
+      localStorage.setItem(PASSWORDS_KEY, JSON.stringify(savedPasswords))
+    }
+  }
+
+  store.upsert('employees', {
+    ...u,
+    name: cleanName,
+    email: cleanEmail,
+    phone: patch.phone?.trim() || undefined,
+    title: patch.title?.trim() || undefined,
+    avatar_url: patch.avatar_url !== undefined ? (patch.avatar_url || undefined) : u.avatar_url,
+  })
+  audit('employee', u.id, 'profile updated', { name: cleanName, email: cleanEmail })
+}
+
+export function changeOwnPassword(currentPassword: string, newPassword: string) {
+  const u = currentUser()!
+  const email = u.email.toLowerCase()
+  if (!newPassword || newPassword.length < 4) throw new Error('New password must be at least 4 characters.')
+  const savedPasswords = readMap<string>(PASSWORDS_KEY)
+  if (savedPasswords[email] && savedPasswords[email] !== currentPassword) {
+    throw new Error('Current password is incorrect.')
+  }
+  savedPasswords[email] = newPassword
+  localStorage.setItem(PASSWORDS_KEY, JSON.stringify(savedPasswords))
+  audit('employee', u.id, 'password changed', {})
+}
+
 // ---------- projects ----------
 export function saveProject(p: Omit<Project, 'id' | 'code' | 'created_at' | 'status' | 'archived_at' | 'report'> & { id?: string }) {
   if (!p.name.trim()) throw new Error('Project name is required.')

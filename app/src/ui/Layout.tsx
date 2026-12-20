@@ -73,7 +73,7 @@ function GroupTabs({ path }: { path: string }) {
   const grp = EMP_GROUPS.find((g) => g.some((t) => t.paths.some((p) => path === p || path.startsWith(p + '/'))))
   if (!grp) return null
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 pt-4 sm:px-6 sm:pt-5 md:px-8">
+    <div className="w-full px-4 pt-4 sm:px-6 sm:pt-5 lg:px-8">
       <div role="tablist" className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
         {grp.map((t) => {
           const on = t.paths.some((p) => path === p || path.startsWith(p + '/'))
@@ -318,7 +318,7 @@ export default function Layout({ admin }: { admin?: boolean }) {
                 aria-label="Account menu"
                 className="flex h-9 cursor-pointer items-center gap-2 rounded-[10px] border border-[var(--border-soft)] bg-[var(--card)] px-2 pr-2.5 transition hover:border-[var(--border-hover)] hover:bg-[var(--tile)]"
               >
-                <Avatar name={user.name} size={24} />
+                <Avatar name={user.name} src={user.avatar_url} size={24} />
                 <span className="hidden text-[13.5px] font-medium text-[var(--ink)] sm:inline">{user.name}</span>
                 <ChevronDown size={14} className="text-[var(--muted)]" />
               </button>

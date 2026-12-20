@@ -13,6 +13,9 @@ export interface Employee {
   join_date: string // YYYY-MM-DD
   offboarded_at: string | null
   created_at: string
+  avatar_url?: string
+  phone?: string
+  title?: string
 }
 
 export interface StageDef {
