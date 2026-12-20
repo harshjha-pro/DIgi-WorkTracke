@@ -118,8 +118,10 @@ export default function Login() {
               className="h-8 w-8 shrink-0 object-contain"
             />
             <div className="leading-tight">
-              <div className="text-[15px] font-semibold tracking-tight text-white">Digifluence</div>
-              <div className="text-xs text-white/75">Work Tracker</div>
+              <div className="text-[15px] font-bold tracking-tight text-white">Digifluence</div>
+              <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#FBBF24]">
+                Work Tracker
+              </div>
             </div>
           </div>
 
@@ -148,9 +150,12 @@ export default function Login() {
                 height={128}
                 className="brand-logo-img h-7 w-7 shrink-0 object-contain"
               />
-              <span className="text-sm font-semibold tracking-tight text-[#0F172A]">
-                Digifluence <span className="font-normal text-[#64748B]">Work Tracker</span>
-              </span>
+              <div className="leading-tight">
+                <span className="text-sm font-bold tracking-tight text-[#0F172A]">Digifluence </span>
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#2563EB]">
+                  Work Tracker
+                </span>
+              </div>
             </div>
 
             {view === 'login' && (

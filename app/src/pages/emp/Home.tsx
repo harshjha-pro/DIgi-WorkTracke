@@ -137,6 +137,34 @@ export default function EmpHome() {
         </div>
       </div>
 
+      {/* 3-Step Quick Guide for Fast Daily Tracking */}
+      <div className="mt-3 grid grid-cols-1 gap-2 rounded-[14px] border border-[var(--border-soft)] bg-[var(--card)] p-2.5 sm:grid-cols-3">
+        <button
+          type="button"
+          onClick={() => setEditingCi(true)}
+          className="flex cursor-pointer items-center gap-2.5 rounded-[10px] px-2.5 py-1.5 text-left transition hover:bg-[var(--tile)]"
+        >
+          <span className="font-mono-num flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--high-bg)] text-xs font-bold text-[var(--high-fg)]">1</span>
+          <span className="min-w-0 text-xs"><b className="text-[var(--ink)]">Morning Check-In</b> <span className="text-[var(--muted)]">· Set focus &amp; location</span></span>
+        </button>
+        <button
+          type="button"
+          onClick={() => nav('/add')}
+          className="flex cursor-pointer items-center gap-2.5 rounded-[10px] px-2.5 py-1.5 text-left transition hover:bg-[var(--tile)]"
+        >
+          <span className="font-mono-num flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--medium-bg)] text-xs font-bold text-[var(--medium-fg)]">2</span>
+          <span className="min-w-0 text-xs"><b className="text-[var(--ink)]">Log Hours</b> <span className="text-[var(--muted)]">· Click any week cell or + Log Work</span></span>
+        </button>
+        <button
+          type="button"
+          onClick={() => nav('/leave/apply')}
+          className="flex cursor-pointer items-center gap-2.5 rounded-[10px] px-2.5 py-1.5 text-left transition hover:bg-[var(--tile)]"
+        >
+          <span className="font-mono-num flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--orange-bg)] text-xs font-bold text-[var(--orange-fg)]">3</span>
+          <span className="min-w-0 text-xs"><b className="text-[var(--ink)]">Leave &amp; Fixes</b> <span className="text-[var(--muted)]">· Apply leave or request correction</span></span>
+        </button>
+      </div>
+
       {/* KPI Row */}
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat icon={<Clock size={18} />} value={<span className="font-mono-num">{fmtH(sumH(todays))}</span>} label="Hours Logged" onClick={() => nav(`/day/${t}`)} />

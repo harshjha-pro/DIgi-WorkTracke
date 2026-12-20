@@ -21,8 +21,10 @@ export function Logo({ small = false }: { dark?: boolean; small?: boolean }) {
       />
       {!small && (
         <div className="leading-tight">
-          <div className="text-[15px] font-semibold tracking-tight text-[var(--ink)]">Digifluence</div>
-          <div className="text-xs text-[var(--muted)]">Work Tracker</div>
+          <div className="text-[15px] font-bold tracking-tight text-[var(--ink)]">Digifluence</div>
+          <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#2563EB]">
+            Work Tracker
+          </div>
         </div>
       )}
     </div>
@@ -210,17 +212,17 @@ export default function Layout({ admin }: { admin?: boolean }) {
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Clean Top Header Bar */}
-        <header className="safe-t sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[var(--border-soft)] bg-[var(--panel)] px-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-2.5">
+        <header className="safe-t sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-[var(--border-soft)] bg-[var(--panel)] px-3 sm:gap-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
             <button
               type="button"
               onClick={() => nav(admin ? '/admin' : '/')}
               aria-label="Go home"
-              className="cursor-pointer md:hidden"
+              className="shrink-0 cursor-pointer md:hidden"
             >
               <Logo small />
             </button>
-            <div className="truncate text-[15px] font-semibold text-[var(--ink)] sm:text-[16px]">
+            <div className="truncate text-[13.5px] font-semibold text-[var(--ink)] sm:text-[16px]">
               {admin ? 'Admin Workspace' : 'Employee Workspace'}
             </div>
             <span
@@ -254,10 +256,10 @@ export default function Layout({ admin }: { admin?: boolean }) {
               <button
                 type="button"
                 onClick={() => nav('/add')}
-                className="hidden h-9 cursor-pointer items-center gap-1.5 rounded-[10px] bg-[var(--brand-btn)] px-3 text-[13px] font-semibold text-[var(--ink-on-action)] shadow-xs transition hover:bg-[var(--brand-btn-hover)] active:scale-[.98] md:inline-flex"
+                className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-[10px] bg-[var(--brand-btn)] px-2.5 text-xs font-semibold text-[var(--ink-on-action)] shadow-xs transition hover:bg-[var(--brand-btn-hover)] active:scale-[.98] sm:h-9 sm:gap-1.5 sm:px-3 sm:text-[13px]"
               >
-                <Plus size={15} strokeWidth={2.25} />
-                <span>Log work</span>
+                <Plus size={14} strokeWidth={2.25} />
+                <span className="whitespace-nowrap">Log work</span>
               </button>
             )}
 

@@ -592,7 +592,14 @@ function EntryRow({
       {/* Subgrid 1: Project/Category + Stage */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
         <Field label="Project or Internal Category" required className={isP ? 'md:col-span-7' : 'md:col-span-12'}>
-          <Select value={r.sel} onChange={(e) => onChange({ sel: e.target.value, stage: '' })}>
+          <Select
+            value={r.sel}
+            onChange={(e) => {
+              const val = e.target.value
+              const nextProj = val.startsWith('p:') ? store.get('projects', val.slice(2)) : undefined
+              onChange({ sel: val, stage: nextProj ? (templateStages(nextProj)[0]?.name ?? '') : '' })
+            }}
+          >
             <option value="">Select project or category</option>
             {projects.length > 0 && (
               <optgroup label="Your projects">
