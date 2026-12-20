@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, Layers, Lock, Mail, Moon, RefreshCw, Sun, WifiOff } from 'lucide-react'
+import { Eye, EyeOff, Lock, Mail, Moon, RefreshCw, Sun, WifiOff } from 'lucide-react'
 import { Button, Field, Input, useStore } from '../ui/kit'
 import { loginWithEmail } from '../lib/actions'
 import { seed } from '../lib/seed'
@@ -98,9 +98,13 @@ export default function Login() {
         {/* Brand Header */}
         <div className="mb-6 flex items-center justify-between px-1">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[var(--brand-btn)] text-[var(--ink-on-action)] shadow-sm">
-              <Layers size={19} strokeWidth={2} />
-            </div>
+            <img
+              src="/dfologo1_opt.webp"
+              alt="Digifluence Logo"
+              width={128}
+              height={128}
+              className="brand-logo-img h-9 w-9 shrink-0 object-contain"
+            />
             <div>
               <div className="text-[18px] font-semibold leading-tight text-[var(--ink)]">Digifluence</div>
               <div className="text-[13px] text-[var(--muted)]">Work Tracker</div>

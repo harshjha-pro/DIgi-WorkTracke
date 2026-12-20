@@ -81,7 +81,7 @@ export default function Profile() {
             }
             className="space-y-3"
           >
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <div className="flex flex-wrap items-center gap-2">
               {locs.map((l) => (
                 <label
                   key={l}
@@ -162,7 +162,7 @@ export default function Profile() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <div className="flex flex-wrap items-center gap-2">
               <Button type="button" size="sm" variant="outline" icon={<BarChart3 size={14} />} onClick={() => nav('/analytics')}>
                 Analytics
               </Button>

@@ -3,7 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   Home, CalendarDays, BarChart3, Trophy, LifeBuoy, MoreHorizontal, Bell, LayoutDashboard, Users, FolderKanban,
   Link2, Clock, Plane, GanttChart, Settings, Plus, CloudOff, Cloud, RefreshCw, LogOut, User,
-  Layers, Moon, Sun, CircleHelp, ChevronDown,
+  Moon, Sun, CircleHelp, ChevronDown,
 } from 'lucide-react'
 import { Avatar, cx, useStore } from './kit'
 import { currentUser, logout } from '../lib/actions'
@@ -12,9 +12,13 @@ import { computedReminders } from '../lib/reminders'
 export function Logo({ small = false }: { dark?: boolean; small?: boolean }) {
   return (
     <div className="flex items-center gap-2.5">
-      <div className={cx('flex shrink-0 items-center justify-center rounded-[10px] bg-[var(--brand-btn)] text-[var(--ink-on-action)] shadow-xs', small ? 'h-8 w-8' : 'h-9 w-9')}>
-        <Layers size={small ? 16 : 18} strokeWidth={2} />
-      </div>
+      <img
+        src="/dfologo1_opt.webp"
+        alt="Digifluence Logo"
+        width={128}
+        height={128}
+        className={cx('brand-logo-img shrink-0 object-contain', small ? 'h-7 w-7' : 'h-8 w-8')}
+      />
       {!small && (
         <div className="leading-tight">
           <div className="text-[15px] font-semibold tracking-tight text-[var(--ink)]">Digifluence</div>

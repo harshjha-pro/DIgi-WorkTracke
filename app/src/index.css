@@ -150,6 +150,14 @@ html, body, #root {
   min-height: 100%;
 }
 
+.brand-logo-img {
+  filter: invert(1) brightness(0.15) contrast(2);
+}
+
+[data-theme="dark"] .brand-logo-img {
+  filter: none;
+}
+
 body {
   font-family: var(--font-sans);
   background: var(--canvas);

@@ -65,9 +65,9 @@ export function Button({ variant = 'primary', size = 'md', className, icon, chil
     outline: 'bg-[var(--card)] text-[var(--ink)] border border-[var(--border-hover)] hover:bg-[var(--tile)] hover:border-[var(--brand-btn)]/45',
     ghost: 'bg-[var(--tile)]/55 text-[var(--ink)] border border-[var(--border-soft)] hover:border-[var(--border-hover)] hover:bg-[var(--tile)]',
   }
-  const s = { sm: 'h-9 px-3.5 text-[13px] rounded-[10px]', md: 'h-10 px-4 text-[14px] rounded-[10px]', lg: 'h-11 px-5 text-[15px] rounded-[10px]' }[size]
+  const s = { sm: 'min-h-9 px-3.5 py-1.5 text-[13px] rounded-[10px]', md: 'min-h-10 px-4 py-2 text-[14px] rounded-[10px]', lg: 'min-h-11 px-5 py-2.5 text-[15px] rounded-[10px]' }[size]
   return (
-    <button type="button" {...rest} className={cx('inline-flex cursor-pointer items-center justify-center gap-2 font-medium transition active:scale-[.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-btn)] disabled:cursor-not-allowed disabled:opacity-45', v[variant], s, block && 'w-full', className)}>
+    <button type="button" {...rest} className={cx('inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap font-medium transition active:scale-[.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-btn)] disabled:cursor-not-allowed disabled:opacity-45', v[variant], s, block && 'w-full', className)}>
       {icon}
       {children}
     </button>
