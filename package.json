@@ -1,0 +1,14 @@
+{
+  "name": "digi-worktracker",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "postinstall": "npm --prefix server install --omit=dev",
+    "build": "npm --prefix app install && npm --prefix app run build && npm --prefix server install --omit=dev",
+    "start": "node server/index.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
