@@ -73,15 +73,17 @@ export default function ProjectAnalytics() {
           </>
         )}
       </Card>
-      <div className="mt-4 grid gap-4 md:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
         <Card title="Hours by stage"><DonutCard data={byStage.map((s) => ({ label: s.label, value: s.value }))} center={fmtH(used)} unit="h" /></Card>
         <Card title="Hours by employee"><HBars data={byEmp} /></Card>
         <Card title="Hours by week"><VBars data={byWeek} /></Card>
         <Card title="Planned vs actual by stage" action={<Button size="sm" variant="ghost" icon={<GanttChart size={14} />} onClick={() => nav(`/admin/gantt/${p.id}`)}>Gantt</Button>}>
-          <table className="w-full text-xs">
-            <thead className="text-muted"><tr><th className="py-1 text-left">Stage</th><th className="text-right">Planned d</th><th className="text-right">Actual d</th><th className="text-right">Hours</th></tr></thead>
-            <tbody>{stages.map((s) => <tr key={s.name} className="border-t border-line"><td className="py-1.5">{s.name}</td><td className="text-right">{s.planned ?? '—'}</td><td className={`text-right ${s.planned != null && s.actual > s.planned ? 'font-bold text-red-600' : ''}`}>{s.actual || '—'}</td><td className="text-right">{s.hours ? fmtH(s.hours) : '—'}</td></tr>)}</tbody>
-          </table>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead className="text-muted"><tr><th className="py-1 text-left">Stage</th><th className="text-right">Planned d</th><th className="text-right">Actual d</th><th className="text-right">Hours</th></tr></thead>
+              <tbody>{stages.map((s) => <tr key={s.name} className="border-t border-line"><td className="py-1.5">{s.name}</td><td className="text-right">{s.planned ?? '—'}</td><td className={`text-right ${s.planned != null && s.actual > s.planned ? 'font-bold text-red-600' : ''}`}>{s.actual || '—'}</td><td className="text-right">{s.hours ? fmtH(s.hours) : '—'}</td></tr>)}</tbody>
+            </table>
+          </div>
         </Card>
       </div>
     </Page>

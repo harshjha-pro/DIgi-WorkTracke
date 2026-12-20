@@ -42,7 +42,7 @@ export function Page({ title, subtitle, back, actions, children, icon }: { title
 
 export function Card({ children, className, title, action, pad = true }: { children: ReactNode; className?: string; title?: ReactNode; action?: ReactNode; pad?: boolean }) {
   return (
-    <section className={cx('rounded-[16px] border border-[var(--border-soft)] bg-[var(--card)] shadow-[var(--shadow-card)] transition-colors', pad && 'p-4 sm:p-5', className)}>
+    <section className={cx('min-w-0 rounded-[16px] border border-[var(--border-soft)] bg-[var(--card)] shadow-[var(--shadow-card)] transition-colors', pad && 'p-4 sm:p-5', className)}>
       {(title || action) && (
         <div className={cx('mb-3 flex flex-wrap items-center justify-between gap-2', !pad && 'px-4 pt-4 sm:px-5 sm:pt-5')}>
           <h2 className="text-[16px] font-semibold text-[var(--ink)]">{title}</h2>

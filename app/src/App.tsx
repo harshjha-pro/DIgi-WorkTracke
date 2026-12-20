@@ -50,7 +50,7 @@ function Guard({ role, children }: { role: 'employee' | 'admin'; children: React
 
 function Splash() {
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-3 bg-navy text-white">
+    <div className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-navy text-white">
       <img src="./icon.svg" className="h-16 w-16 animate-pulse" alt="" />
       <div className="text-sm text-white/70">Loading Work Tracker…</div>
     </div>
