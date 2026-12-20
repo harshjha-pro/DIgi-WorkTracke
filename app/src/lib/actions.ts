@@ -35,10 +35,84 @@ export function login(id: string) {
   if (e.status !== 'active') throw new Error('This account has been offboarded. Access is revoked.')
   localStorage.setItem(SESSION_KEY, id)
 }
-export function loginWithEmail(email: string, password: string) {
+export async function setupFirstAdmin(input: { name: string; email: string; password: string; orgName?: string }) {
+  const cleanName = input.name.trim()
+  const cleanEmail = input.email.trim().toLowerCase()
+  const cleanPw = input.password
+  const cleanOrg = (input.orgName || 'Digifluence').trim() || 'Digifluence'
+  if (!cleanName) throw new Error('Admin name is required.')
+  if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) throw new Error('Enter a valid work email address.')
+  if (!cleanPw || cleanPw.length < 6) throw new Error('Password must be at least 6 characters.')
+
+  const api = store.getApiUrl()
+  if (api !== null) {
+    const res = await fetch(`${api}/api/setup`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: cleanName, email: cleanEmail, password: cleanPw, orgName: cleanOrg }),
+    })
+    const json = (await res.json()) as { user?: Employee; tables?: Record<string, { id: string }[]>; error?: string }
+    if (!res.ok || !json.user) throw new Error(json.error || 'Setup failed.')
+    if (json.tables) store.replaceTables(json.tables)
+    localStorage.setItem(SESSION_KEY, json.user.id)
+    return json.user
+  }
+
+  if (store.all('employees').length > 0) throw new Error('Admin account already exists.')
+  const now = nowIso()
+  const admin: Employee = {
+    id: 'emp-admin-1',
+    code: 'EMP001',
+    name: cleanName,
+    email: cleanEmail,
+    role: 'admin',
+    status: 'active',
+    default_location: 'Office',
+    location_editable: true,
+    join_date: today(),
+    offboarded_at: null,
+    created_at: now,
+  }
+  store.upsert('employees', admin)
+  store.upsert('settings', {
+    id: 'org',
+    org_name: cleanOrg,
+    cutoff_day: 6,
+    cutoff_time: '16:00',
+    locations: ['Office', 'Work From Home', 'Client Site'],
+    default_location: 'Office',
+    retro_leave_days: 7,
+    ticket_flag_days: 3,
+    lock_reminder_hours: 12,
+    show_weekend: false,
+    target_utilization: 80,
+    updated_at: now,
+  })
+  const savedPasswords = readMap<string>(PASSWORDS_KEY)
+  savedPasswords[cleanEmail] = cleanPw
+  localStorage.setItem(PASSWORDS_KEY, JSON.stringify(savedPasswords))
+  localStorage.setItem(SESSION_KEY, admin.id)
+  return admin
+}
+
+export async function loginWithEmail(email: string, password: string) {
   const cleanEmail = email.trim().toLowerCase()
   if (!cleanEmail) throw new Error('Enter your work email address.')
   if (!password || password.length < 4) throw new Error('Password must be at least 4 characters.')
+
+  const api = store.getApiUrl()
+  if (api !== null) {
+    const res = await fetch(`${api}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: cleanEmail, password }),
+    })
+    const json = (await res.json()) as { user?: Employee; error?: string }
+    if (!res.ok || !json.user) throw new Error(json.error || 'Unable to sign in.')
+    localStorage.setItem(SESSION_KEY, json.user.id)
+    return json.user
+  }
+
   const e = store.all('employees').find((emp) => emp.email.toLowerCase() === cleanEmail)
   if (!e) throw new Error('No account found for that email address.')
   if (e.status !== 'active') throw new Error('This account has been offboarded. Access is revoked.')
@@ -49,9 +123,22 @@ export function loginWithEmail(email: string, password: string) {
   localStorage.setItem(SESSION_KEY, e.id)
   return e
 }
-export function requestPasswordResetOtp(email: string) {
+export async function requestPasswordResetOtp(email: string) {
   const cleanEmail = email.trim().toLowerCase()
   if (!cleanEmail) throw new Error('Enter your work email address.')
+
+  const api = store.getApiUrl()
+  if (api !== null) {
+    const res = await fetch(`${api}/api/auth/forgot-otp`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: cleanEmail }),
+    })
+    const json = (await res.json()) as { email?: string; name?: string; otp?: string; expiresInMinutes?: number; error?: string }
+    if (!res.ok || !json.email) throw new Error(json.error || 'Unable to send OTP.')
+    return { email: json.email, name: json.name || '', otp: json.otp ?? null, expiresInMinutes: json.expiresInMinutes ?? 10 }
+  }
+
   const e = store.all('employees').find((emp) => emp.email.toLowerCase() === cleanEmail)
   if (!e) throw new Error('No account found for that email address.')
   if (e.status !== 'active') throw new Error('This account has been offboarded. Access is revoked.')
@@ -61,12 +148,25 @@ export function requestPasswordResetOtp(email: string) {
   localStorage.setItem(RESET_OTP_KEY, JSON.stringify(otps))
   return { email: e.email, name: e.name, otp, expiresInMinutes: 10 }
 }
-export function resetPasswordWithOtp(email: string, otp: string, newPassword: string) {
+export async function resetPasswordWithOtp(email: string, otp: string, newPassword: string) {
   const cleanEmail = email.trim().toLowerCase()
   const cleanOtp = otp.trim()
   if (!cleanEmail) throw new Error('Enter your work email address.')
   if (!/^\d{6}$/.test(cleanOtp)) throw new Error('Enter the 6-digit OTP sent to your email.')
   if (!newPassword || newPassword.length < 4) throw new Error('New password must be at least 4 characters.')
+
+  const api = store.getApiUrl()
+  if (api !== null) {
+    const res = await fetch(`${api}/api/auth/reset-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: cleanEmail, otp: cleanOtp, newPassword }),
+    })
+    const json = (await res.json()) as { ok?: boolean; error?: string }
+    if (!res.ok || !json.ok) throw new Error(json.error || 'Unable to reset password.')
+    return
+  }
+
   const e = store.all('employees').find((emp) => emp.email.toLowerCase() === cleanEmail)
   if (!e) throw new Error('No account found for that email address.')
   if (e.status !== 'active') throw new Error('This account has been offboarded. Access is revoked.')
@@ -79,7 +179,6 @@ export function resetPasswordWithOtp(email: string, otp: string, newPassword: st
   localStorage.setItem(PASSWORDS_KEY, JSON.stringify(savedPasswords))
   delete otps[cleanEmail]
   localStorage.setItem(RESET_OTP_KEY, JSON.stringify(otps))
-  return e
 }
 export function logout() {
   localStorage.removeItem(SESSION_KEY)
@@ -529,10 +628,22 @@ export function updateOwnProfile(patch: { name: string; email: string; phone?: s
   audit('employee', u.id, 'profile updated', { name: cleanName, email: cleanEmail })
 }
 
-export function changeOwnPassword(currentPassword: string, newPassword: string) {
+export async function changeOwnPassword(currentPassword: string, newPassword: string) {
   const u = currentUser()!
   const email = u.email.toLowerCase()
   if (!newPassword || newPassword.length < 4) throw new Error('New password must be at least 4 characters.')
+  const api = store.getApiUrl()
+  if (api !== null) {
+    const res = await fetch(`${api}/api/auth/change-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, currentPassword, newPassword }),
+    })
+    const json = (await res.json()) as { ok?: boolean; error?: string }
+    if (!res.ok || !json.ok) throw new Error(json.error || 'Password update failed.')
+    audit('employee', u.id, 'password changed', {})
+    return
+  }
   const savedPasswords = readMap<string>(PASSWORDS_KEY)
   if (savedPasswords[email] && savedPasswords[email] !== currentPassword) {
     throw new Error('Current password is incorrect.')

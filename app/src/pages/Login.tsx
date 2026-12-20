@@ -1,8 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, CheckCircle2, Eye, EyeOff, KeyRound, Mail, RefreshCw, WifiOff } from 'lucide-react'
-import { loginWithEmail, requestPasswordResetOtp, resetPasswordWithOtp } from '../lib/actions'
-import { seed } from '../lib/seed'
+import { ArrowLeft, CheckCircle2, Eye, EyeOff, KeyRound, Mail, ShieldCheck } from 'lucide-react'
+import { loginWithEmail, requestPasswordResetOtp, resetPasswordWithOtp, setupFirstAdmin } from '../lib/actions'
 import { useStore } from '../ui/kit'
 
 type AuthView = 'login' | 'forgot-email' | 'forgot-otp'
@@ -16,54 +15,86 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [showPw, setShowPw] = useState(false)
 
+  const [setupName, setSetupName] = useState('')
+  const [setupOrg, setSetupOrg] = useState('Digifluence')
+  const [setupConfirm, setSetupConfirm] = useState('')
+
   const [otp, setOtp] = useState('')
   const [previewOtp, setPreviewOtp] = useState<string | null>(null)
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
 
+  const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [notice, setNotice] = useState('')
 
   const employees = store.all('employees')
+  const needsSetup = employees.length === 0
 
-  const handleLogin = (ev: FormEvent) => {
+  const handleLogin = async (ev: FormEvent) => {
     ev.preventDefault()
     setErr('')
     setNotice('')
+    setBusy(true)
     try {
-      const emp = loginWithEmail(email, password)
+      const emp = await loginWithEmail(email, password)
       nav(emp.role === 'admin' ? '/admin' : '/')
     } catch (e) {
       setErr(e instanceof Error ? e.message : 'Unable to sign in.')
+    } finally {
+      setBusy(false)
     }
   }
 
-  const handleSendOtp = (ev: FormEvent) => {
+  const handleSetupAdmin = async (ev: FormEvent) => {
     ev.preventDefault()
     setErr('')
     setNotice('')
+    if (password !== setupConfirm) {
+      setErr('Passwords do not match.')
+      return
+    }
+    setBusy(true)
     try {
-      const res = requestPasswordResetOtp(email)
+      await setupFirstAdmin({ name: setupName, email, password, orgName: setupOrg })
+      nav('/admin')
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'Unable to create admin account.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const handleSendOtp = async (ev: FormEvent) => {
+    ev.preventDefault()
+    setErr('')
+    setNotice('')
+    setBusy(true)
+    try {
+      const res = await requestPasswordResetOtp(email)
       setPreviewOtp(res.otp)
       setOtp('')
       setNewPassword('')
       setConfirmPassword('')
-      setNotice(`A 6-digit OTP has been generated for ${res.email} (valid for ${res.expiresInMinutes} min).`)
+      setNotice(`A 6-digit OTP has been sent for ${res.email} (valid for ${res.expiresInMinutes} min).`)
       setView('forgot-otp')
     } catch (e) {
       setErr(e instanceof Error ? e.message : 'Unable to send OTP.')
+    } finally {
+      setBusy(false)
     }
   }
 
-  const handleResetPassword = (ev: FormEvent) => {
+  const handleResetPassword = async (ev: FormEvent) => {
     ev.preventDefault()
     setErr('')
     if (newPassword !== confirmPassword) {
       setErr('Passwords do not match.')
       return
     }
+    setBusy(true)
     try {
-      resetPasswordWithOtp(email, otp, newPassword)
+      await resetPasswordWithOtp(email, otp, newPassword)
       setPassword('')
       setOtp('')
       setPreviewOtp(null)
@@ -73,28 +104,9 @@ export default function Login() {
       setView('login')
     } catch (e) {
       setErr(e instanceof Error ? e.message : 'Unable to reset password.')
+    } finally {
+      setBusy(false)
     }
-  }
-
-  if (employees.length === 0) {
-    return (
-      <div className="flex min-h-dvh items-center justify-center bg-[#F4F5F7] p-6">
-        <div className="w-full max-w-md rounded-[24px] border border-[#E2E8F0] bg-white p-8 text-center shadow-[0_20px_50px_rgba(15,23,42,0.08)]">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#F1F5F9] text-[#64748B]">
-            <WifiOff size={22} />
-          </div>
-          <h1 className="text-lg font-semibold text-[#0F172A]">Workspace Unavailable</h1>
-          <p className="mt-1 text-sm text-[#64748B]">Local workspace data isn&apos;t loaded yet.</p>
-          <button
-            type="button"
-            onClick={() => { seed(); nav(0) }}
-            className="mt-5 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#071B4B] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0D2766]"
-          >
-            <RefreshCw size={15} /> Load Workspace Data
-          </button>
-        </div>
-      </div>
-    )
   }
 
   return (
@@ -158,7 +170,105 @@ export default function Login() {
               </div>
             </div>
 
-            {view === 'login' && (
+            {needsSetup && (
+              <>
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-2.5 py-1 text-[11px] font-semibold text-[#1D4ED8]">
+                  <ShieldCheck size={13} /> First-Run Admin Setup
+                </div>
+                <h2 className="mt-2.5 text-center text-[24px] font-bold tracking-tight text-[#0F172A] md:text-left">
+                  Create Admin Account
+                </h2>
+                <p className="mt-1 text-center text-xs leading-relaxed text-[#64748B] md:text-left">
+                  Fresh database connected with zero dummy data. Create your primary Admin account to begin.
+                </p>
+
+                <form onSubmit={handleSetupAdmin} className="mt-5 space-y-4" noValidate>
+                  <div>
+                    <label htmlFor="setup-org" className="block text-xs font-medium text-[#64748B]">
+                      Organization Name
+                    </label>
+                    <input
+                      id="setup-org"
+                      type="text"
+                      value={setupOrg}
+                      onChange={(e) => { setSetupOrg(e.target.value); setErr('') }}
+                      placeholder="Digifluence"
+                      className="input-underline mt-1 w-full border-b border-[#CBD5E1] bg-transparent py-2 text-[15px] text-[#0F172A] placeholder-[#94A3B8] transition"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="setup-name" className="block text-xs font-medium text-[#64748B]">
+                      Admin Full Name
+                    </label>
+                    <input
+                      id="setup-name"
+                      type="text"
+                      value={setupName}
+                      onChange={(e) => { setSetupName(e.target.value); setErr('') }}
+                      placeholder="Your full name"
+                      className="input-underline mt-1 w-full border-b border-[#CBD5E1] bg-transparent py-2 text-[15px] text-[#0F172A] placeholder-[#94A3B8] transition"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="setup-email" className="block text-xs font-medium text-[#64748B]">
+                      Admin Work Email
+                    </label>
+                    <input
+                      id="setup-email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => { setEmail(e.target.value); setErr('') }}
+                      placeholder="admin@digifluence.in"
+                      className="input-underline mt-1 w-full border-b border-[#CBD5E1] bg-transparent py-2 text-[15px] text-[#0F172A] placeholder-[#94A3B8] transition"
+                    />
+                  </div>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="setup-pw" className="block text-xs font-medium text-[#64748B]">
+                        Password
+                      </label>
+                      <input
+                        id="setup-pw"
+                        type="password"
+                        value={password}
+                        onChange={(e) => { setPassword(e.target.value); setErr('') }}
+                        placeholder="Min 6 characters"
+                        className="input-underline mt-1 w-full border-b border-[#CBD5E1] bg-transparent py-2 text-[15px] text-[#0F172A] placeholder-[#94A3B8] transition"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="setup-confirm" className="block text-xs font-medium text-[#64748B]">
+                        Confirm Password
+                      </label>
+                      <input
+                        id="setup-confirm"
+                        type="password"
+                        value={setupConfirm}
+                        onChange={(e) => { setSetupConfirm(e.target.value); setErr('') }}
+                        placeholder="Repeat password"
+                        className="input-underline mt-1 w-full border-b border-[#CBD5E1] bg-transparent py-2 text-[15px] text-[#0F172A] placeholder-[#94A3B8] transition"
+                      />
+                    </div>
+                  </div>
+
+                  {err && (
+                    <div role="alert" className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-medium text-[#991B1B]">
+                      {err}
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={busy}
+                    className="w-full cursor-pointer rounded-full bg-[#071B4B] py-3 text-[15px] font-semibold text-white shadow-sm transition hover:bg-[#0D2766] disabled:opacity-50"
+                  >
+                    {busy ? 'Creating Workspace…' : 'Create Admin & Start'}
+                  </button>
+                </form>
+              </>
+            )}
+
+            {!needsSetup && view === 'login' && (
               <>
                 <h2 className="text-center text-[28px] font-bold tracking-tight text-[#0F172A] md:text-left">
                   Login
@@ -237,7 +347,7 @@ export default function Login() {
               </>
             )}
 
-            {view === 'forgot-email' && (
+            {!needsSetup && view === 'forgot-email' && (
               <>
                 <h2 className="text-center text-[24px] font-bold tracking-tight text-[#0F172A] md:text-left">
                   Forgot Password
@@ -289,7 +399,7 @@ export default function Login() {
               </>
             )}
 
-            {view === 'forgot-otp' && (
+            {!needsSetup && view === 'forgot-otp' && (
               <>
                 <h2 className="text-center text-[24px] font-bold tracking-tight text-[#0F172A] md:text-left">
                   Reset with Email OTP
@@ -315,12 +425,12 @@ export default function Login() {
                       </label>
                       <button
                         type="button"
-                        onClick={() => {
+                        onClick={async () => {
                           setErr('')
                           try {
-                            const res = requestPasswordResetOtp(email)
+                            const res = await requestPasswordResetOtp(email)
                             setPreviewOtp(res.otp)
-                            setNotice(`New OTP generated for ${res.email}.`)
+                            setNotice(`New OTP sent for ${res.email}.`)
                           } catch (e) {
                             setErr(e instanceof Error ? e.message : 'Unable to resend OTP.')
                           }

@@ -93,17 +93,20 @@ export default function Profile() {
     run(() => updateOwnProfile({ name, email, phone, title, avatar_url: avatarUrl }), 'Profile details saved')
   }
 
-  const handlePasswordChange = (ev: FormEvent) => {
+  const handlePasswordChange = async (ev: FormEvent) => {
     ev.preventDefault()
     if (newPw !== confirmPw) {
       toast('New passwords do not match.', 'err')
       return
     }
-    const ok = run(() => changeOwnPassword(curPw, newPw), 'Password updated')
-    if (ok) {
+    try {
+      await changeOwnPassword(curPw, newPw)
+      toast('Password updated')
       setCurPw('')
       setNewPw('')
       setConfirmPw('')
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'Unable to update password.', 'err')
     }
   }
 

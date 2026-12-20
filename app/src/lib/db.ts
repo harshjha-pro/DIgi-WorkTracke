@@ -56,6 +56,7 @@ class Store {
   private pullTimer: ReturnType<typeof setTimeout> | null = null
   private client: SupabaseClient | null = null
   private channel: RealtimeChannel | null = null
+  private apiUrl: string | null = null
   status: SyncStatus = {
     mode: 'local', online: typeof navigator !== 'undefined' ? navigator.onLine : true,
     syncing: false, pending: 0, lastSync: null, error: null, ready: false, needsFirstSync: false,
@@ -120,11 +121,31 @@ class Store {
     this.outbox.push(op)
     this.afterWrite()
   }
-  private afterWrite() {
-    this.status = { ...this.status, pending: this.client ? this.outbox.length : 0 }
+  private get isRemote() {
+    return Boolean(this.client || this.apiUrl !== null)
+  }
+
+  getApiUrl() {
+    return this.apiUrl
+  }
+
+  replaceTables(tables: Partial<Record<TableName, Row[]>>) {
+    for (const t of TABLES) {
+      const rows = tables[t] || []
+      this.data.set(t, new Map(rows.map((r) => [r.id, r])))
+    }
+    this.arrays.clear()
+    this.outbox = []
+    this.status = { ...this.status, pending: 0, lastSync: new Date().toISOString(), error: null, ready: true }
     this.scheduleSave()
     this.emit()
-    if (this.client) this.scheduleFlush(50)
+  }
+
+  private afterWrite() {
+    this.status = { ...this.status, pending: this.isRemote ? this.outbox.length : 0 }
+    this.scheduleSave()
+    this.emit()
+    if (this.isRemote) this.scheduleFlush(50)
   }
 
   // ---------- persistence ----------
@@ -137,7 +158,7 @@ class Store {
     for (const t of TABLES) obj[t] = Array.from(this.data.get(t)!.values())
     try {
       await idbSet(DATA_KEY, obj)
-      await idbSet(OUTBOX_KEY, this.client ? this.outbox : [])
+      await idbSet(OUTBOX_KEY, this.isRemote ? this.outbox : [])
     } catch (e) {
       console.error('persist failed', e)
     }
@@ -149,8 +170,26 @@ class Store {
     const box = (await idbGet(OUTBOX_KEY)) as Op[] | undefined
     if (cached) for (const t of TABLES) this.data.set(t, new Map((cached[t] || []).map((r) => [r.id, r])))
     this.arrays.clear()
-    const cfg = getCloudConfig()
-    if (cfg) {
+
+    const envApi = (import.meta.env.VITE_API_URL as string | undefined)?.trim().replace(/\/$/, '')
+    const candidateApi = envApi !== undefined ? envApi : ''
+    let apiAlive = false
+    try {
+      const probe = await fetch(`${candidateApi}/api/health`, { method: 'GET' })
+      if (probe.ok) {
+        const json = (await probe.json()) as { ok?: boolean }
+        apiAlive = Boolean(json.ok)
+      }
+    } catch {
+      apiAlive = false
+    }
+
+    const cfg = !apiAlive ? getCloudConfig() : null
+    if (apiAlive) {
+      this.apiUrl = candidateApi
+      this.outbox = box || []
+      this.status = { ...this.status, mode: 'cloud', pending: this.outbox.length }
+    } else if (cfg) {
       this.client = createClient(cfg.url, cfg.key, { auth: { persistSession: false } })
       this.outbox = box || []
       this.status = { ...this.status, mode: 'cloud', pending: this.outbox.length }
@@ -169,10 +208,17 @@ class Store {
     })
 
     const hasLocal = this.data.get('employees')!.size > 0
-    if (!this.client) {
+    if (!this.isRemote) {
       if (!hasLocal) seed()
       this.status = { ...this.status, ready: true }
       this.emit()
+      return
+    }
+    if (this.apiUrl !== null) {
+      const ok = await this.sync()
+      this.status = { ...this.status, ready: true, needsFirstSync: !ok && !hasLocal }
+      this.emit()
+      setInterval(() => void this.sync(), 30_000)
       return
     }
     if (hasLocal) {
@@ -206,7 +252,34 @@ class Store {
   }
 
   private async flush(): Promise<boolean> {
-    if (!this.client || !navigator.onLine) return false
+    if (!this.isRemote || !navigator.onLine) return false
+    if (this.apiUrl !== null) {
+      if (!this.outbox.length) return true
+      const ops = [...this.outbox]
+      try {
+        const res = await fetch(`${this.apiUrl}/api/sync/push`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ops }),
+        })
+        if (!res.ok) {
+          const msg = (await res.json().catch(() => ({})) as { error?: string }).error || `HTTP ${res.status}`
+          throw new Error(msg)
+        }
+        const done = new Set(ops)
+        this.outbox = this.outbox.filter((o) => !done.has(o))
+        this.status = { ...this.status, pending: this.outbox.length, error: null }
+        this.scheduleSave()
+        this.emit()
+        return true
+      } catch (e) {
+        this.status = { ...this.status, error: (e as Error).message, pending: this.outbox.length }
+        this.emit()
+        this.scheduleFlush(15_000)
+        return false
+      }
+    }
+    if (!this.client) return false
     while (this.outbox.length) {
       // Batch consecutive upserts for the same table
       const first = this.outbox[0]
@@ -244,6 +317,26 @@ class Store {
   }
 
   private async pull(): Promise<boolean> {
+    if (this.apiUrl !== null) {
+      try {
+        const res = await fetch(`${this.apiUrl}/api/sync/pull`)
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        const json = (await res.json()) as { tables?: Partial<Record<TableName, Row[]>> }
+        const tables = json.tables || {}
+        const pendingKeys = new Set(this.outbox.map((o) => `${o.table}:${o.id}`))
+        for (const t of TABLES) {
+          const m = new Map<string, Row>()
+          for (const r of tables[t] || []) if (!pendingKeys.has(`${t}:${r.id}`)) m.set(r.id, r)
+          for (const o of this.outbox) if (o.table === t && o.op === 'upsert' && o.row) m.set(o.id, o.row)
+          this.data.set(t, m)
+        }
+        this.arrays.clear()
+        return true
+      } catch (e) {
+        this.status = { ...this.status, error: (e as Error).message }
+        return false
+      }
+    }
     if (!this.client) return false
     const fresh = new Map<TableName, Row[]>()
     for (const t of TABLES) {
@@ -278,7 +371,7 @@ class Store {
   }
 
   async sync(): Promise<boolean> {
-    if (!this.client || this.status.syncing) return false
+    if (!this.isRemote || this.status.syncing) return false
     if (!navigator.onLine) return false
     this.status = { ...this.status, syncing: true }
     this.emit()

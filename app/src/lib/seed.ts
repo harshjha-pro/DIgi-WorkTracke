@@ -16,6 +16,7 @@ function rng(seed: number) {
 }
 
 export function seed() {
+  if (import.meta.env.VITE_DEMO_SEED !== 'true') return
   const t = today()
   const now = new Date().toISOString()
   const ws = weekStart(t)
@@ -249,6 +250,7 @@ export function seed() {
 
 /** Backfills new Phase 1 & 2 demo data onto existing pre-upgrade local stores without disturbing entries. */
 export function ensureOpsSeeded() {
+  if (import.meta.env.VITE_DEMO_SEED !== 'true') return
   if (localStorage.getItem('wt-ops-v3')) return
   const t = today()
   const entries = store.all('entries')
