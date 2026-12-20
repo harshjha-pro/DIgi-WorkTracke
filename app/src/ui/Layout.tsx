@@ -184,9 +184,9 @@ export default function Layout({ admin }: { admin?: boolean }) {
   }
 
   return (
-    <div className="flex h-full bg-[var(--canvas)]">
+    <div className="flex min-h-dvh bg-[var(--canvas)]">
       {/* Labeled Desktop Sidebar */}
-      <aside className="hidden w-[236px] shrink-0 flex-col border-r border-[var(--border-soft)] bg-[var(--panel)] md:flex">
+      <aside className="hidden w-[236px] shrink-0 flex-col border-r border-[var(--border-soft)] bg-[var(--panel)] md:sticky md:top-0 md:flex md:h-dvh">
         <div className="flex h-14 items-center border-b border-[var(--border-soft)] px-4">
           <button
             type="button"
@@ -388,7 +388,7 @@ export default function Layout({ admin }: { admin?: boolean }) {
         </header>
 
         {/* Full-Bleed Clean Content Canvas */}
-        <main className="scroll-thin min-h-0 flex-1 overflow-y-auto bg-[var(--canvas)]">
+        <main className="min-w-0 flex-1 bg-[var(--canvas)] pb-20 md:pb-8">
           <GroupTabs path={loc.pathname} />
           <Outlet />
         </main>

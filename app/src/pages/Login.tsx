@@ -51,7 +51,7 @@ export default function Login() {
 
   if (store.status.needsFirstSync) {
     return (
-      <div className="flex min-h-full items-center justify-center bg-[var(--canvas)] p-6">
+      <div className="flex min-h-dvh items-center justify-center bg-[var(--canvas)] p-6">
         <div className="w-full max-w-md rounded-[40px] bg-[var(--panel)] p-8 text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--tile)] text-[var(--muted)]">
             <WifiOff size={22} />
@@ -70,7 +70,7 @@ export default function Login() {
   }
 
   return (
-    <div className="relative flex min-h-full items-center justify-center bg-[var(--canvas)] px-4 py-8 sm:p-6">
+    <div className="relative flex min-h-dvh items-center justify-center bg-[var(--canvas)] px-4 py-8 sm:p-6">
       {/* Top-right theme pill */}
       <div className="fixed right-5 top-5 z-20 flex items-center gap-1 rounded-full border border-[var(--border-soft)] bg-[var(--panel)] p-1 shadow-[var(--shadow-card)]">
         <button
