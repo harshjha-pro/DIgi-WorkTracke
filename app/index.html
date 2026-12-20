@@ -14,9 +14,8 @@
     <script>
       (function () {
         try {
-          var t = localStorage.getItem('wt-theme');
-          if (!t && window.matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark';
-          if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+          document.documentElement.removeAttribute('data-theme');
+          localStorage.removeItem('wt-theme');
         } catch (e) {}
       })();
     </script>

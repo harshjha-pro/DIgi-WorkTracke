@@ -11,6 +11,18 @@ import type {
 
 // ---------- session ----------
 const SESSION_KEY = 'wt-user'
+const PASSWORDS_KEY = 'wt-passwords'
+const RESET_OTP_KEY = 'wt-reset-otps'
+
+function readMap<T>(key: string): Record<string, T> {
+  try {
+    const raw = localStorage.getItem(key)
+    return raw ? (JSON.parse(raw) as Record<string, T>) : {}
+  } catch {
+    return {}
+  }
+}
+
 export function currentUserId() {
   return localStorage.getItem(SESSION_KEY)
 }
@@ -30,7 +42,43 @@ export function loginWithEmail(email: string, password: string) {
   const e = store.all('employees').find((emp) => emp.email.toLowerCase() === cleanEmail)
   if (!e) throw new Error('No account found for that email address.')
   if (e.status !== 'active') throw new Error('This account has been offboarded. Access is revoked.')
+  const savedPasswords = readMap<string>(PASSWORDS_KEY)
+  if (savedPasswords[cleanEmail] && savedPasswords[cleanEmail] !== password) {
+    throw new Error('Incorrect password. Try again or reset via Forgot password.')
+  }
   localStorage.setItem(SESSION_KEY, e.id)
+  return e
+}
+export function requestPasswordResetOtp(email: string) {
+  const cleanEmail = email.trim().toLowerCase()
+  if (!cleanEmail) throw new Error('Enter your work email address.')
+  const e = store.all('employees').find((emp) => emp.email.toLowerCase() === cleanEmail)
+  if (!e) throw new Error('No account found for that email address.')
+  if (e.status !== 'active') throw new Error('This account has been offboarded. Access is revoked.')
+  const otp = String(Math.floor(100000 + Math.random() * 900000))
+  const otps = readMap<{ otp: string; expiresAt: number }>(RESET_OTP_KEY)
+  otps[cleanEmail] = { otp, expiresAt: Date.now() + 10 * 60_000 }
+  localStorage.setItem(RESET_OTP_KEY, JSON.stringify(otps))
+  return { email: e.email, name: e.name, otp, expiresInMinutes: 10 }
+}
+export function resetPasswordWithOtp(email: string, otp: string, newPassword: string) {
+  const cleanEmail = email.trim().toLowerCase()
+  const cleanOtp = otp.trim()
+  if (!cleanEmail) throw new Error('Enter your work email address.')
+  if (!/^\d{6}$/.test(cleanOtp)) throw new Error('Enter the 6-digit OTP sent to your email.')
+  if (!newPassword || newPassword.length < 4) throw new Error('New password must be at least 4 characters.')
+  const e = store.all('employees').find((emp) => emp.email.toLowerCase() === cleanEmail)
+  if (!e) throw new Error('No account found for that email address.')
+  if (e.status !== 'active') throw new Error('This account has been offboarded. Access is revoked.')
+  const otps = readMap<{ otp: string; expiresAt: number }>(RESET_OTP_KEY)
+  const record = otps[cleanEmail]
+  if (!record || record.otp !== cleanOtp) throw new Error('Invalid OTP code. Please check your email or request a new code.')
+  if (Date.now() > record.expiresAt) throw new Error('This OTP has expired. Request a new one.')
+  const savedPasswords = readMap<string>(PASSWORDS_KEY)
+  savedPasswords[cleanEmail] = newPassword
+  localStorage.setItem(PASSWORDS_KEY, JSON.stringify(savedPasswords))
+  delete otps[cleanEmail]
+  localStorage.setItem(RESET_OTP_KEY, JSON.stringify(otps))
   return e
 }
 export function logout() {

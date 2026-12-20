@@ -23,7 +23,6 @@ export default function Profile() {
     .filter((l) => l.employee_id === u.id && l.status === 'Approved' && l.start_date.startsWith(year))
     .reduce((a, l) => a + leaveDays(l), 0)
   const awardsCount = store.all('applause').filter((a) => a.employee_id === u.id).length
-  const isDark = typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark'
 
   return (
     <Page title="Profile & Settings" subtitle="Manage your identity, default work location, and workspace sync" back>
@@ -190,17 +189,13 @@ export default function Profile() {
                 <SyncBadge />
               </div>
               <div className="flex items-center justify-between gap-2 border-t border-[var(--border-soft)] pt-2.5">
-                <span className="text-xs font-medium text-[var(--muted)]">Appearance Theme</span>
-                <span className="text-xs font-semibold text-[var(--ink)]">{isDark ? 'Dark Mode' : 'Light Mode'}</span>
-              </div>
-              <div className="flex items-center justify-between gap-2 border-t border-[var(--border-soft)] pt-2.5">
                 <span className="text-xs font-medium text-[var(--muted)]">Location Self-Edit</span>
                 <span className="text-xs font-semibold text-[var(--ink)]">{u.location_editable ? 'Enabled' : 'Managed by Admin'}</span>
               </div>
             </div>
 
             <p className="text-xs text-[var(--muted)]">
-              Tap-to-login is enabled for this pilot, so there&apos;s no password to change yet. Use the sidebar switcher to toggle Light / Dark theme anytime.
+              Sign in with your Digifluence work email and password. Need a reset? Use Forgot password on the login screen to verify via email OTP.
             </p>
 
             <Button

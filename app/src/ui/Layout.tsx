@@ -3,7 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   Home, CalendarDays, BarChart3, Trophy, LifeBuoy, MoreHorizontal, Bell, LayoutDashboard, Users, FolderKanban,
   Link2, Clock, Plane, GanttChart, Settings, Plus, CloudOff, Cloud, RefreshCw, LogOut, User,
-  Moon, Sun, CircleHelp, ChevronDown,
+  CircleHelp, ChevronDown,
 } from 'lucide-react'
 import { Avatar, cx, useStore } from './kit'
 import { currentUser, logout } from '../lib/actions'
@@ -124,18 +124,6 @@ export default function Layout({ admin }: { admin?: boolean }) {
   const nav = useNavigate()
   const loc = useLocation()
   const [menu, setMenu] = useState(false)
-  const [dark, setDark] = useState(() => document.documentElement.getAttribute('data-theme') === 'dark')
-
-  const setTheme = (nextDark: boolean) => {
-    setDark(nextDark)
-    if (nextDark) {
-      document.documentElement.setAttribute('data-theme', 'dark')
-      localStorage.setItem('wt-theme', 'dark')
-    } else {
-      document.documentElement.removeAttribute('data-theme')
-      localStorage.setItem('wt-theme', 'light')
-    }
-  }
 
   const items = admin ? ADMIN_NAV : EMP_NAV
   const version = store.getVersion()
@@ -217,29 +205,6 @@ export default function Layout({ admin }: { admin?: boolean }) {
             </>
           )}
         </nav>
-
-        <div className="border-t border-[var(--border-soft)] p-3">
-          <div className="flex items-center justify-between gap-2 rounded-[10px] border border-[var(--border-soft)] bg-[var(--tile)] p-1">
-            <button
-              type="button"
-              onClick={() => setTheme(false)}
-              aria-label="Light mode"
-              aria-pressed={!dark}
-              className={cx('flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[8px] py-1.5 text-xs font-medium transition', !dark ? 'bg-[var(--card)] text-[var(--ink)] shadow-xs' : 'text-[var(--muted)] hover:text-[var(--ink)]')}
-            >
-              <Sun size={14} /> Light
-            </button>
-            <button
-              type="button"
-              onClick={() => setTheme(true)}
-              aria-label="Dark mode"
-              aria-pressed={dark}
-              className={cx('flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[8px] py-1.5 text-xs font-medium transition', dark ? 'bg-[var(--card)] text-[var(--ink)] shadow-xs' : 'text-[var(--muted)] hover:text-[var(--ink)]')}
-            >
-              <Moon size={14} /> Dark
-            </button>
-          </div>
-        </div>
       </aside>
 
       {/* Main Column */}
@@ -363,13 +328,6 @@ export default function Layout({ admin }: { admin?: boolean }) {
                       <div className="text-[13.5px] font-semibold text-[var(--ink)]">{user.name}</div>
                       <div className="text-xs text-[var(--muted)]">{user.code} · <span className="capitalize">{user.role}</span></div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => { setMenu(false); setTheme(!dark) }}
-                      className="mt-1 flex w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-3 py-2 text-[13.5px] text-[var(--ink)] hover:bg-[var(--tile)] md:hidden"
-                    >
-                      {dark ? <Sun size={15} /> : <Moon size={15} />} {dark ? 'Light mode' : 'Dark mode'}
-                    </button>
                     <button
                       type="button"
                       onClick={() => { setMenu(false); nav(admin ? '/admin/more' : '/profile') }}
