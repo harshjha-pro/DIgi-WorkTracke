@@ -178,7 +178,7 @@ export default function Login() {
                       value={email}
                       onChange={(e) => { setEmail(e.target.value); setErr('') }}
                       placeholder="name@digifluence.com"
-                      className="mt-1 w-full border-b border-[#CBD5E1] bg-transparent py-2 text-[15px] text-[#0F172A] placeholder-[#94A3B8] transition focus:border-[#071B4B] focus:outline-none"
+                      className="input-underline mt-1 w-full border-b border-[#CBD5E1] bg-transparent py-2 text-[15px] text-[#0F172A] placeholder-[#94A3B8] transition"
                     />
                   </div>
 
@@ -203,7 +203,7 @@ export default function Login() {
                         value={password}
                         onChange={(e) => { setPassword(e.target.value); setErr('') }}
                         placeholder="Enter password"
-                        className="w-full border-b border-[#CBD5E1] bg-transparent py-2 pr-9 text-[15px] text-[#0F172A] placeholder-[#94A3B8] transition focus:border-[#071B4B] focus:outline-none"
+                        className="input-underline w-full border-b border-[#CBD5E1] bg-transparent py-2 pr-9 text-[15px] text-[#0F172A] placeholder-[#94A3B8] transition"
                       />
                       <button
                         type="button"
@@ -254,7 +254,7 @@ export default function Login() {
                         value={email}
                         onChange={(e) => { setEmail(e.target.value); setErr('') }}
                         placeholder="name@digifluence.com"
-                        className="w-full border-b border-[#CBD5E1] bg-transparent py-2 pr-8 text-[15px] text-[#0F172A] placeholder-[#94A3B8] transition focus:border-[#071B4B] focus:outline-none"
+                        className="input-underline w-full border-b border-[#CBD5E1] bg-transparent py-2 pr-8 text-[15px] text-[#0F172A] placeholder-[#94A3B8] transition"
                       />
                       <Mail size={16} className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
                     </div>
@@ -334,7 +334,7 @@ export default function Login() {
                         value={otp}
                         onChange={(e) => { setOtp(e.target.value.replace(/\D/g, '').slice(0, 6)); setErr('') }}
                         placeholder="6-digit code"
-                        className="font-mono-num w-full border-b border-[#CBD5E1] bg-transparent py-2 pr-8 text-[15px] tracking-[0.2em] text-[#0F172A] placeholder-[#94A3B8] transition focus:border-[#071B4B] focus:outline-none"
+                        className="input-underline font-mono-num w-full border-b border-[#CBD5E1] bg-transparent py-2 pr-8 text-[15px] tracking-[0.2em] text-[#0F172A] placeholder-[#94A3B8] transition"
                       />
                       <KeyRound size={15} className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
                     </div>
@@ -351,7 +351,7 @@ export default function Login() {
                       value={newPassword}
                       onChange={(e) => { setNewPassword(e.target.value); setErr('') }}
                       placeholder="At least 4 characters"
-                      className="mt-1 w-full border-b border-[#CBD5E1] bg-transparent py-2 text-[15px] text-[#0F172A] placeholder-[#94A3B8] transition focus:border-[#071B4B] focus:outline-none"
+                      className="input-underline mt-1 w-full border-b border-[#CBD5E1] bg-transparent py-2 text-[15px] text-[#0F172A] placeholder-[#94A3B8] transition"
                     />
                   </div>
 
@@ -366,7 +366,7 @@ export default function Login() {
                       value={confirmPassword}
                       onChange={(e) => { setConfirmPassword(e.target.value); setErr('') }}
                       placeholder="Re-enter password"
-                      className="mt-1 w-full border-b border-[#CBD5E1] bg-transparent py-2 text-[15px] text-[#0F172A] placeholder-[#94A3B8] transition focus:border-[#071B4B] focus:outline-none"
+                      className="input-underline mt-1 w-full border-b border-[#CBD5E1] bg-transparent py-2 text-[15px] text-[#0F172A] placeholder-[#94A3B8] transition"
                     />
                   </div>
 

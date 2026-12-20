@@ -227,13 +227,20 @@ input, select, textarea, button {
 
 button:focus-visible,
 a:focus-visible,
-input:focus-visible,
+input:not(.input-underline):focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 [role="button"]:focus-visible,
 [role="tab"]:focus-visible {
   outline: 2px solid var(--brand-btn);
   outline-offset: 2px;
+}
+
+.input-underline:focus,
+.input-underline:focus-visible {
+  outline: none;
+  border-bottom-color: var(--brand-btn);
+  box-shadow: 0 1px 0 0 var(--brand-btn);
 }
 
 @media (prefers-reduced-motion: reduce) {
