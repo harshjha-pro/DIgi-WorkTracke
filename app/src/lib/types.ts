@@ -270,6 +270,34 @@ export interface OrgSettings {
   updated_at: string
 }
 
+export type SheetColType = 'text' | 'boolean' | 'date' | 'link'
+
+export interface SheetColumn {
+  id: string
+  name: string
+  type: SheetColType
+}
+
+export interface SheetRow {
+  id: string
+  label: string
+  cells: Record<string, string | boolean>
+}
+
+export interface WorkSheet {
+  id: string
+  title: string
+  project_id: string | null
+  owner_id: string
+  owner_name: string
+  columns: SheetColumn[]
+  rows: SheetRow[]
+  is_public: boolean
+  public_token: string
+  created_at: string
+  updated_at: string
+}
+
 export interface Tables {
   employees: Employee
   templates: StageTemplate
@@ -288,9 +316,10 @@ export interface Tables {
   audit: AuditLog
   cutoff_extensions: CutoffExtension
   settings: OrgSettings
+  sheets: WorkSheet
 }
 export type TableName = keyof Tables
 export const TABLES: TableName[] = [
   'settings', 'employees', 'templates', 'projects', 'assignments', 'entries', 'checkins', 'tasks', 'leaves', 'corrections',
-  'tickets', 'ticket_messages', 'faqs', 'applause', 'notifications', 'audit', 'cutoff_extensions',
+  'tickets', 'ticket_messages', 'faqs', 'applause', 'notifications', 'audit', 'cutoff_extensions', 'sheets',
 ]

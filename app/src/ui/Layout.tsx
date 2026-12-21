@@ -3,7 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   Home, CalendarDays, BarChart3, Trophy, LifeBuoy, MoreHorizontal, Bell, LayoutDashboard, Users, FolderKanban,
   Link2, Clock, Plane, GanttChart, Settings, Plus, CloudOff, Cloud, RefreshCw, LogOut, User,
-  CircleHelp, ChevronDown,
+  CircleHelp, ChevronDown, Table2,
 } from 'lucide-react'
 import { Avatar, cx, useStore } from './kit'
 import { currentUser, logout } from '../lib/actions'
@@ -57,14 +57,18 @@ const NAV_BADGE: Record<NavAccent, string> = {
 
 const EMP_NAV: NavItem[] = [
   { to: '/', label: 'Home', icon: <Home size={18} strokeWidth={1.75} />, end: true, match: ['/week', '/add', '/day', '/correction'], accent: 'blue' },
-  { to: '/projects', label: 'Projects', icon: <FolderKanban size={18} strokeWidth={1.75} />, match: ['/projects', '/helpdesk', '/faq'], accent: 'emerald' },
+  { to: '/projects', label: 'Projects', icon: <FolderKanban size={18} strokeWidth={1.75} />, match: ['/projects', '/sheets', '/helpdesk', '/faq'], accent: 'emerald' },
   { to: '/calendar', label: 'Calendar', icon: <CalendarDays size={18} strokeWidth={1.75} />, match: ['/calendar', '/analytics'], accent: 'blue' },
   { to: '/achievements', label: 'Awards', icon: <Trophy size={18} strokeWidth={1.75} />, accent: 'orange' },
   { to: '/more', label: 'More', icon: <MoreHorizontal size={18} strokeWidth={1.75} />, match: ['/more', '/leave', '/export', '/profile', '/notifications'], accent: 'blue' },
 ]
 
 const EMP_GROUPS: { to: string; label: string; icon: ReactNode; paths: string[] }[][] = [
-  [{ to: '/projects', label: 'Projects', icon: <FolderKanban size={15} />, paths: ['/projects'] }, { to: '/helpdesk', label: 'Helpdesk', icon: <LifeBuoy size={15} />, paths: ['/helpdesk', '/faq'] }],
+  [
+    { to: '/projects', label: 'Projects', icon: <FolderKanban size={15} />, paths: ['/projects'] },
+    { to: '/sheets', label: 'Work Sheets', icon: <Table2 size={15} />, paths: ['/sheets'] },
+    { to: '/helpdesk', label: 'Helpdesk', icon: <LifeBuoy size={15} />, paths: ['/helpdesk', '/faq'] },
+  ],
   [{ to: '/calendar', label: 'Calendar', icon: <CalendarDays size={15} />, paths: ['/calendar'] }, { to: '/analytics', label: 'Analytics', icon: <BarChart3 size={15} />, paths: ['/analytics'] }],
 ]
 
@@ -104,6 +108,7 @@ const ADMIN_NAV: NavItem[] = [
   { to: '/admin/hours', label: 'Time Logs', icon: <Clock size={18} strokeWidth={1.75} />, match: ['/admin/hours', '/admin/corrections'], section: 'ops', accent: 'orange', badgeKey: 'corrections' },
   { to: '/admin/leave', label: 'Leave', icon: <Plane size={18} strokeWidth={1.75} />, section: 'ops', accent: 'orange', badgeKey: 'leaves' },
   { to: '/admin/gantt', label: 'Stage Gantt', icon: <GanttChart size={18} strokeWidth={1.75} />, section: 'ops', accent: 'emerald' },
+  { to: '/admin/sheets', label: 'Work Sheets', icon: <Table2 size={18} strokeWidth={1.75} />, section: 'ops', accent: 'emerald' },
   { to: '/admin/analytics', label: 'Analytics', icon: <BarChart3 size={18} strokeWidth={1.75} />, section: 'insights', accent: 'blue' },
   { to: '/admin/achievements', label: 'Awards', icon: <Trophy size={18} strokeWidth={1.75} />, section: 'insights', accent: 'orange' },
   { to: '/admin/helpdesk', label: 'Helpdesk', icon: <LifeBuoy size={18} strokeWidth={1.75} />, match: ['/admin/helpdesk', '/admin/faq'], section: 'insights', accent: 'blue', badgeKey: 'tickets' },

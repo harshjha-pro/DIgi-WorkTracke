@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   AlertCircle, CheckCircle2, ChevronRight, Clock, ExternalLink, FileEdit,
-  FolderOpen, Hourglass, LifeBuoy, ListChecks, Pencil, Plane, Plus, Radio, Trophy,
+  FolderOpen, Hourglass, LifeBuoy, ListChecks, Pencil, Plane, Plus, Radio, Table2, Trophy,
 } from 'lucide-react'
 import { Button, Card, Field, Info, Input, Pill, Segmented, Select, Stat, cx, run, useStore } from '../../ui/kit'
 import { WeekPanel } from './WeekView'
@@ -66,6 +66,13 @@ export default function EmpHome() {
       icon: <ListChecks size={17} />,
       iconCls: 'border border-[var(--brand-btn)]/20 bg-[var(--medium-bg)] text-[var(--medium-fg)]',
       to: `/day/${t}`,
+    },
+    {
+      label: 'Work Tracker Sheets',
+      hint: 'SMM & custom True/False sheets with share link',
+      icon: <Table2 size={17} />,
+      iconCls: 'border border-[var(--high-border)] bg-[var(--high-bg)] text-[var(--high-fg)]',
+      to: '/sheets',
     },
     {
       label: 'Request a Correction',

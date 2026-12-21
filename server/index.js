@@ -13,7 +13,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const TABLES = [
   'employees', 'templates', 'projects', 'assignments', 'entries', 'checkins', 'tasks',
   'leaves', 'corrections', 'tickets', 'ticket_messages', 'faqs', 'applause',
-  'notifications', 'audit', 'cutoff_extensions', 'settings',
+  'notifications', 'audit', 'cutoff_extensions', 'settings', 'sheets',
 ]
 
 const ALLOWED_TABLES = new Set(TABLES)
@@ -296,6 +296,21 @@ app.get('/api/sync/pull', async (_req, res) => {
     res.json({ tables, syncedAt: new Date().toISOString() })
   } catch (err) {
     res.status(500).json({ error: err instanceof Error ? err.message : 'Pull failed' })
+  }
+})
+
+app.get('/api/public/sheet/:token', async (req, res) => {
+  const token = String(req.params.token || '').trim()
+  if (!token) return res.status(400).json({ error: 'Missing share token.' })
+  try {
+    const [rows] = await pool.query('SELECT payload FROM `sheets`')
+    const sheet = rows
+      .map((r) => parsePayload(r.payload))
+      .find((s) => s && s.is_public && s.public_token === token)
+    if (!sheet) return res.status(404).json({ error: 'Shared sheet not found or no longer public.' })
+    res.json({ sheet })
+  } catch (err) {
+    res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to load shared sheet' })
   }
 })
 

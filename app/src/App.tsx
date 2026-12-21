@@ -4,6 +4,8 @@ import { Toaster, useStore } from './ui/kit'
 import Layout from './ui/Layout'
 import { currentUser } from './lib/actions'
 import Login from './pages/Login'
+import Sheets from './pages/Sheets'
+import PublicSheet from './pages/PublicSheet'
 import Notifications from './pages/Notifications'
 import EmpHome from './pages/emp/Home'
 import AddWork from './pages/emp/AddWork'
@@ -65,12 +67,14 @@ export default function App() {
       <Toaster />
       <Routes>
         <Route path="/login" element={<Login />} />
+        <Route path="/sheet/:token" element={<PublicSheet />} />
         <Route element={<Guard role="employee"><Layout /></Guard>}>
           <Route index element={<EmpHome />} />
           <Route path="add" element={<AddWork />} />
           <Route path="week" element={<WeekView />} />
           <Route path="projects" element={<MyProjects />} />
           <Route path="projects/:id" element={<MyProjectDetail />} />
+          <Route path="sheets" element={<Sheets />} />
           <Route path="calendar" element={<CalendarView />} />
           <Route path="day/:date" element={<DayDetail />} />
           <Route path="correction" element={<Correction />} />
@@ -106,6 +110,7 @@ export default function App() {
           <Route path="achievements" element={<GiveAchievements />} />
           <Route path="gantt" element={<GanttPortfolio />} />
           <Route path="gantt/:id" element={<GanttProject />} />
+          <Route path="sheets" element={<Sheets admin />} />
           <Route path="helpdesk" element={<TicketQueue />} />
           <Route path="helpdesk/:id" element={<AdminTicket />} />
           <Route path="faq" element={<FaqAdmin />} />

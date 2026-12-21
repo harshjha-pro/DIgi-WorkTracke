@@ -6,7 +6,7 @@ import {
 } from './logic'
 import type {
   Applause, AuditLog, CorrectionProposal, CorrectionRequest, DailyCheckIn, Employee, Faq, LeaveRequest, Location, OrgSettings, Project,
-  ProjectReport, StageTemplate, TaskPriority, TaskStatus, Ticket, TicketStatus, WorkEntry, WorkTask,
+  ProjectReport, StageTemplate, TaskPriority, TaskStatus, Ticket, TicketStatus, WorkEntry, WorkSheet, WorkTask,
 } from './types'
 
 // ---------- session ----------
@@ -651,6 +651,43 @@ export async function changeOwnPassword(currentPassword: string, newPassword: st
   savedPasswords[email] = newPassword
   localStorage.setItem(PASSWORDS_KEY, JSON.stringify(savedPasswords))
   audit('employee', u.id, 'password changed', {})
+}
+
+// ---------- custom work tracker sheets ----------
+export function saveWorkSheet(sheet: Omit<WorkSheet, 'id' | 'owner_id' | 'owner_name' | 'public_token' | 'created_at' | 'updated_at'> & { id?: string; public_token?: string }) {
+  const u = currentUser()!
+  const title = sheet.title.trim()
+  if (!title) throw new Error('Sheet title is required.')
+  if (sheet.columns.length === 0) throw new Error('Add at least one column.')
+  const existing = sheet.id ? store.get('sheets', sheet.id) : undefined
+  const now = nowIso()
+  const row: WorkSheet = {
+    id: existing?.id ?? uid(),
+    title,
+    project_id: sheet.project_id ?? null,
+    owner_id: existing?.owner_id ?? u.id,
+    owner_name: existing?.owner_name ?? u.name,
+    columns: sheet.columns,
+    rows: sheet.rows,
+    is_public: sheet.is_public,
+    public_token: existing?.public_token ?? sheet.public_token ?? `pub_${Math.random().toString(36).slice(2, 10)}`,
+    created_at: existing?.created_at ?? now,
+    updated_at: now,
+  }
+  store.upsert('sheets', row)
+  audit('sheet', row.id, existing ? 'sheet updated' : 'sheet created', { title: row.title, is_public: row.is_public })
+  return row
+}
+
+export function deleteWorkSheet(id: string) {
+  const u = currentUser()!
+  const existing = store.get('sheets', id)
+  if (!existing) return
+  if (u.role !== 'admin' && existing.owner_id !== u.id) {
+    throw new Error('Only the sheet creator or Admin can delete this sheet.')
+  }
+  store.remove('sheets', id)
+  audit('sheet', id, 'sheet deleted', { title: existing.title })
 }
 
 // ---------- projects ----------
