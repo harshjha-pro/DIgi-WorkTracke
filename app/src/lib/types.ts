@@ -294,6 +294,9 @@ export interface WorkSheet {
   rows: SheetRow[]
   is_public: boolean
   public_token: string
+  resource_url?: string
+  resource_label?: string
+  allow_team_edit?: boolean
   created_at: string
   updated_at: string
 }

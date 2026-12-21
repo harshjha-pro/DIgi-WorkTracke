@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
-  Check, Copy, ExternalLink, Globe, Lock, Plus, Search, Table2, Trash2, X,
+  Check, Copy, ExternalLink, FileText, Globe, Link2, Lock, Plus, Search, ShieldCheck, Table2, Trash2, X,
 } from 'lucide-react'
 import { Button, Card, Empty, Field, Input, Modal, Page, Pill, Select, cx, run, toast, useStore } from '../ui/kit'
 import { currentUser, deleteWorkSheet, saveWorkSheet } from '../lib/actions'
@@ -92,6 +92,19 @@ export default function Sheets({ admin }: { admin?: boolean }) {
   const active: WorkSheet | undefined =
     visibleSheets.find((s) => s.id === selectedId) ?? visibleSheets[0]
 
+  const canManage = Boolean(active && (admin || active.owner_id === u.id))
+  const canEdit = Boolean(active && (canManage || active.allow_team_edit))
+
+  const [slugDraft, setSlugDraft] = useState('')
+  const [resUrlDraft, setResUrlDraft] = useState('')
+  const [resLabelDraft, setResLabelDraft] = useState('')
+
+  useEffect(() => {
+    setSlugDraft(active?.public_token ?? '')
+    setResUrlDraft(active?.resource_url ?? '')
+    setResLabelDraft(active?.resource_label ?? '')
+  }, [active?.id, active?.public_token, active?.resource_url, active?.resource_label])
+
   const openWizard = () => {
     setStep(1)
     setWTitle('')
@@ -144,7 +157,10 @@ export default function Sheets({ admin }: { admin?: boolean }) {
         columns: patch.columns ?? active.columns,
         rows: patch.rows ?? active.rows,
         is_public: patch.is_public !== undefined ? patch.is_public : active.is_public,
-        public_token: active.public_token,
+        public_token: patch.public_token ?? active.public_token,
+        resource_url: patch.resource_url !== undefined ? patch.resource_url : active.resource_url,
+        resource_label: patch.resource_label !== undefined ? patch.resource_label : active.resource_label,
+        allow_team_edit: patch.allow_team_edit !== undefined ? patch.allow_team_edit : active.allow_team_edit,
       })
     }, msg)
   }
@@ -332,27 +348,45 @@ export default function Sheets({ admin }: { admin?: boolean }) {
                       aria-label="Sheet title"
                       defaultValue={active.title}
                       key={active.id}
+                      disabled={!canEdit}
                       onBlur={(e) => {
                         const next = e.target.value.trim()
                         if (next && next !== active.title) mutateActive({ title: next }, 'Sheet renamed')
                       }}
-                      className="w-full bg-transparent text-lg font-bold text-[var(--ink)] focus:outline-none"
+                      className="w-full bg-transparent text-lg font-bold text-[var(--ink)] focus:outline-none disabled:cursor-default"
                     />
                     <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[var(--muted)]">
-                      <span>Created by <b className="text-[var(--ink)]">{active.owner_name}</b></span>
-                      <span>· Click any column header, row name, or cell to edit</span>
+                      <span>Author: <b className="text-[var(--ink)]">{active.owner_name}</b></span>
+                      <span>· {canEdit ? 'Click any column, row, or cell to edit' : 'View only (needs author permission to edit)'}</span>
                     </div>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <Button
-                      size="sm"
-                      variant={active.is_public ? 'success' : 'warning'}
-                      icon={active.is_public ? <Globe size={14} /> : <Lock size={14} />}
-                      onClick={() => mutateActive({ is_public: !active.is_public }, active.is_public ? 'Set to Private' : 'Public share enabled')}
-                    >
-                      {active.is_public ? 'Public: ON' : 'Public: OFF'}
-                    </Button>
+                    {canManage && (
+                      <Button
+                        size="sm"
+                        variant={active.allow_team_edit ? 'primary' : 'outline'}
+                        icon={<ShieldCheck size={14} />}
+                        onClick={() =>
+                          mutateActive(
+                            { allow_team_edit: !active.allow_team_edit },
+                            active.allow_team_edit ? 'Restricted edits to Author & Admin' : 'Team permitted to edit sheet & Drive/PDF links',
+                          )
+                        }
+                      >
+                        {active.allow_team_edit ? 'Team Edit: Allowed' : 'Author Only'}
+                      </Button>
+                    )}
+                    {canManage && (
+                      <Button
+                        size="sm"
+                        variant={active.is_public ? 'success' : 'warning'}
+                        icon={active.is_public ? <Globe size={14} /> : <Lock size={14} />}
+                        onClick={() => mutateActive({ is_public: !active.is_public }, active.is_public ? 'Set to Private' : 'Public share enabled')}
+                      >
+                        {active.is_public ? 'Public: ON' : 'Public: OFF'}
+                      </Button>
+                    )}
                     <Button size="sm" variant="outline" icon={<Copy size={14} />} onClick={copyPublicLink}>
                       Copy Share Link
                     </Button>
@@ -366,7 +400,7 @@ export default function Sheets({ admin }: { admin?: boolean }) {
                         Preview
                       </Button>
                     )}
-                    {(admin || active.owner_id === u.id) && (
+                    {canManage && (
                       <Button
                         size="sm"
                         variant="danger"
@@ -376,6 +410,85 @@ export default function Sheets({ admin }: { admin?: boolean }) {
                         Delete
                       </Button>
                     )}
+                  </div>
+                </div>
+
+                {/* Custom Share Link + Drive / PDF Attachment Bar */}
+                <div className="grid grid-cols-1 gap-3 rounded-[12px] border border-[var(--border-soft)] bg-[var(--tile)]/55 p-3.5 lg:grid-cols-12">
+                  <div className="space-y-1.5 lg:col-span-5">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--ink)]">
+                      <Link2 size={13} className="text-[var(--brand-btn)]" />
+                      <span>Custom Share Link</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="hidden text-xs text-[var(--muted)] sm:inline">/#/sheet/</span>
+                      <Input
+                        aria-label="Custom share link slug"
+                        value={slugDraft}
+                        disabled={!canManage}
+                        onChange={(e) => setSlugDraft(e.target.value)}
+                        placeholder="smm-client-x"
+                        className="!h-9 flex-1 font-mono-num text-xs"
+                      />
+                      {canManage && (
+                        <Button
+                          size="sm"
+                          variant="primary"
+                          onClick={() => mutateActive({ public_token: slugDraft }, 'Share link saved')}
+                        >
+                          Save Link
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5 lg:col-span-7">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--ink)]">
+                      <FileText size={13} className="text-[var(--orange-fg)]" />
+                      <span>Google Drive / PDF Link on Sheet</span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Input
+                        aria-label="Drive or PDF label"
+                        value={resLabelDraft}
+                        disabled={!canEdit}
+                        onChange={(e) => setResLabelDraft(e.target.value)}
+                        placeholder="Label (e.g. Brief PDF / Drive)"
+                        className="!h-9 w-full text-xs sm:w-44"
+                      />
+                      <Input
+                        aria-label="Drive or PDF URL"
+                        value={resUrlDraft}
+                        disabled={!canEdit}
+                        onChange={(e) => setResUrlDraft(e.target.value)}
+                        placeholder="https://drive.google.com/... or PDF URL"
+                        className="!h-9 min-w-[180px] flex-1 text-xs"
+                      />
+                      {canEdit && (
+                        <Button
+                          size="sm"
+                          variant="success"
+                          onClick={() =>
+                            mutateActive(
+                              { resource_url: resUrlDraft, resource_label: resLabelDraft || 'Drive / PDF' },
+                              'Drive / PDF link saved',
+                            )
+                          }
+                        >
+                          Save
+                        </Button>
+                      )}
+                      {active.resource_url && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          icon={<ExternalLink size={13} />}
+                          onClick={() => window.open(active.resource_url, '_blank', 'noopener,noreferrer')}
+                        >
+                          Open
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 </div>
 
@@ -394,9 +507,10 @@ export default function Sheets({ admin }: { admin?: boolean }) {
                           >
                             <button
                               type="button"
-                              onClick={() => setEditingCol({ ...c })}
-                              title="Click to rename or change column type"
-                              className="flex w-full cursor-pointer items-center justify-between gap-1.5 text-left text-xs font-semibold text-[var(--ink)] hover:text-[var(--brand-btn)]"
+                              disabled={!canEdit}
+                              onClick={() => canEdit && setEditingCol({ ...c })}
+                              title={canEdit ? 'Click to rename or change column type' : 'View only'}
+                              className="flex w-full cursor-pointer items-center justify-between gap-1.5 text-left text-xs font-semibold text-[var(--ink)] hover:text-[var(--brand-btn)] disabled:cursor-default disabled:hover:text-[var(--ink)]"
                             >
                               <span className="truncate">{c.name}</span>
                               <span className="rounded bg-[var(--card)] px-1.5 py-0.5 text-[10px] font-medium uppercase text-[var(--muted)]">
@@ -406,13 +520,15 @@ export default function Sheets({ admin }: { admin?: boolean }) {
                           </th>
                         ))}
                         <th className="w-28 px-2 py-2 text-center">
-                          <button
-                            type="button"
-                            onClick={() => setAddColOpen(true)}
-                            className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-dashed border-[var(--brand-btn)]/50 bg-[var(--medium-bg)]/60 px-2 py-1 text-xs font-semibold text-[var(--medium-fg)] hover:bg-[var(--medium-bg)]"
-                          >
-                            <Plus size={12} /> Column
-                          </button>
+                          {canEdit && (
+                            <button
+                              type="button"
+                              onClick={() => setAddColOpen(true)}
+                              className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-dashed border-[var(--brand-btn)]/50 bg-[var(--medium-bg)]/60 px-2 py-1 text-xs font-semibold text-[var(--medium-fg)] hover:bg-[var(--medium-bg)]"
+                            >
+                              <Plus size={12} /> Column
+                            </button>
+                          )}
                         </th>
                       </tr>
                     </thead>
@@ -423,11 +539,12 @@ export default function Sheets({ admin }: { admin?: boolean }) {
                             <input
                               type="text"
                               aria-label="Row name"
+                              disabled={!canEdit}
                               defaultValue={r.label}
                               onBlur={(e) => {
                                 if (e.target.value !== r.label) updateRowLabel(r.id, e.target.value)
                               }}
-                              className="w-full rounded px-1.5 py-1 text-sm font-medium text-[var(--ink)] focus:bg-[var(--panel)] focus:outline-none"
+                              className="w-full rounded px-1.5 py-1 text-sm font-medium text-[var(--ink)] focus:bg-[var(--panel)] focus:outline-none disabled:cursor-default"
                             />
                           </td>
                           {active.columns.map((c) => {
@@ -438,9 +555,10 @@ export default function Sheets({ admin }: { admin?: boolean }) {
                                 <td key={c.id} className="border-r border-[var(--border-soft)] px-2 py-1.5 text-center">
                                   <button
                                     type="button"
-                                    onClick={() => updateCell(r.id, c.id, !on)}
+                                    disabled={!canEdit}
+                                    onClick={() => canEdit && updateCell(r.id, c.id, !on)}
                                     className={cx(
-                                      'inline-flex min-w-[78px] cursor-pointer items-center justify-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold transition active:scale-95',
+                                      'inline-flex min-w-[78px] cursor-pointer items-center justify-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold transition active:scale-95 disabled:cursor-default',
                                       on
                                         ? 'border-[var(--high-border)] bg-[var(--high-bg)] text-[var(--high-fg)]'
                                         : 'border-[var(--border-soft)] bg-[var(--tile)] text-[var(--muted)] hover:border-[var(--low-border)] hover:text-[var(--low-fg)]',
@@ -454,27 +572,43 @@ export default function Sheets({ admin }: { admin?: boolean }) {
                             }
                             return (
                               <td key={c.id} className="border-r border-[var(--border-soft)] px-2 py-1.5">
-                                <input
-                                  type={c.type === 'date' ? 'date' : 'text'}
-                                  defaultValue={typeof val === 'string' ? val : ''}
-                                  placeholder={c.type === 'link' ? 'https://...' : 'Type...'}
-                                  onBlur={(e) => {
-                                    if (e.target.value !== (val || '')) updateCell(r.id, c.id, e.target.value)
-                                  }}
-                                  className="w-full rounded px-1.5 py-1 text-xs text-[var(--ink)] placeholder-[var(--muted-2)] focus:bg-[var(--panel)] focus:outline-none"
-                                />
+                                <div className="flex items-center gap-1">
+                                  <input
+                                    type={c.type === 'date' ? 'date' : 'text'}
+                                    disabled={!canEdit}
+                                    defaultValue={typeof val === 'string' ? val : ''}
+                                    placeholder={c.type === 'link' ? 'https://drive.google.com/...' : 'Type...'}
+                                    onBlur={(e) => {
+                                      if (e.target.value !== (val || '')) updateCell(r.id, c.id, e.target.value)
+                                    }}
+                                    className="w-full rounded px-1.5 py-1 text-xs text-[var(--ink)] placeholder-[var(--muted-2)] focus:bg-[var(--panel)] focus:outline-none disabled:cursor-default"
+                                  />
+                                  {c.type === 'link' && typeof val === 'string' && val.trim() && (
+                                    <a
+                                      href={val}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      title="Open link"
+                                      className="shrink-0 rounded p-1 text-[var(--medium-fg)] hover:bg-[var(--medium-bg)]"
+                                    >
+                                      <ExternalLink size={12} />
+                                    </a>
+                                  )}
+                                </div>
                               </td>
                             )
                           })}
                           <td className="px-2 py-1.5 text-center">
-                            <button
-                              type="button"
-                              onClick={() => removeRow(r.id)}
-                              aria-label="Delete row"
-                              className="cursor-pointer rounded p-1 text-[var(--muted)] transition hover:bg-[var(--low-bg)] hover:text-[var(--low-fg)]"
-                            >
-                              <Trash2 size={14} />
-                            </button>
+                            {canEdit && (
+                              <button
+                                type="button"
+                                onClick={() => removeRow(r.id)}
+                                aria-label="Delete row"
+                                className="cursor-pointer rounded p-1 text-[var(--muted)] transition hover:bg-[var(--low-bg)] hover:text-[var(--low-fg)]"
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            )}
                           </td>
                         </tr>
                       ))}
@@ -483,9 +617,13 @@ export default function Sheets({ admin }: { admin?: boolean }) {
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Button size="sm" variant="warning" icon={<Plus size={14} />} onClick={addRow}>
-                    Add Row
-                  </Button>
+                  {canEdit ? (
+                    <Button size="sm" variant="warning" icon={<Plus size={14} />} onClick={addRow}>
+                      Add Row
+                    </Button>
+                  ) : (
+                    <span className="text-xs font-medium text-[var(--muted)]">Read-only view · Author permission required to edit</span>
+                  )}
                   <span className="text-xs text-[var(--muted)]">
                     All edits save automatically {active.is_public ? 'and update your public link live' : ''}
                   </span>

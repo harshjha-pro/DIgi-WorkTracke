@@ -75,14 +75,27 @@ export default function PublicSheet() {
           </div>
         ) : (
           <div className="rounded-[16px] border border-[var(--border-soft)] bg-[var(--card)] p-5 shadow-[var(--shadow-card)]">
-            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h1 className="text-xl font-bold text-[var(--ink)]">{sheet.title}</h1>
                 <p className="mt-0.5 text-xs text-[var(--muted)]">
                   Maintained by <b className="text-[var(--ink)]">{sheet.owner_name}</b> · Updated {fmtDate(sheet.updated_at.slice(0, 10), true)}
                 </p>
               </div>
-              <span className="font-mono-num text-xs text-[var(--muted)]">{sheet.rows.length} rows · {sheet.columns.length} columns</span>
+              <div className="flex flex-wrap items-center gap-2">
+                {sheet.resource_url && (
+                  <a
+                    href={sheet.resource_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-[10px] border border-[var(--orange-border)] bg-[var(--orange-bg)] px-3 py-1.5 text-xs font-semibold text-[var(--orange-fg)] transition hover:bg-[var(--orange-btn)] hover:text-white"
+                  >
+                    <ExternalLink size={13} />
+                    {sheet.resource_label || 'Open Drive / PDF'}
+                  </a>
+                )}
+                <span className="font-mono-num text-xs text-[var(--muted)]">{sheet.rows.length} rows · {sheet.columns.length} columns</span>
+              </div>
             </div>
 
             <div className="overflow-x-auto rounded-[12px] border border-[var(--border-soft)]">

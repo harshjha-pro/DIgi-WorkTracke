@@ -660,6 +660,20 @@ export function saveWorkSheet(sheet: Omit<WorkSheet, 'id' | 'owner_id' | 'owner_
   if (!title) throw new Error('Sheet title is required.')
   if (sheet.columns.length === 0) throw new Error('Add at least one column.')
   const existing = sheet.id ? store.get('sheets', sheet.id) : undefined
+  const isOwnerOrAdmin = !existing || existing.owner_id === u.id || u.role === 'admin'
+  if (existing && !isOwnerOrAdmin && !existing.allow_team_edit) {
+    throw new Error('Only the sheet author (or Admin) has permission to edit this sheet.')
+  }
+
+  const rawSlug = (sheet.public_token ?? existing?.public_token ?? `pub_${Math.random().toString(36).slice(2, 10)}`)
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+  if (!rawSlug || rawSlug.length < 3) throw new Error('Share link slug must be at least 3 characters.')
+  const duplicateSlug = store.all('sheets').find((s) => s.id !== existing?.id && s.public_token === rawSlug)
+  if (duplicateSlug) throw new Error('That share link name is already used by another sheet.')
+
   const now = nowIso()
   const row: WorkSheet = {
     id: existing?.id ?? uid(),
@@ -669,8 +683,11 @@ export function saveWorkSheet(sheet: Omit<WorkSheet, 'id' | 'owner_id' | 'owner_
     owner_name: existing?.owner_name ?? u.name,
     columns: sheet.columns,
     rows: sheet.rows,
-    is_public: sheet.is_public,
-    public_token: existing?.public_token ?? sheet.public_token ?? `pub_${Math.random().toString(36).slice(2, 10)}`,
+    is_public: isOwnerOrAdmin ? sheet.is_public : (existing?.is_public ?? false),
+    public_token: isOwnerOrAdmin ? rawSlug : (existing?.public_token ?? rawSlug),
+    resource_url: sheet.resource_url !== undefined ? (sheet.resource_url.trim() || undefined) : existing?.resource_url,
+    resource_label: sheet.resource_label !== undefined ? (sheet.resource_label.trim() || undefined) : existing?.resource_label,
+    allow_team_edit: isOwnerOrAdmin ? Boolean(sheet.allow_team_edit ?? existing?.allow_team_edit) : Boolean(existing?.allow_team_edit),
     created_at: existing?.created_at ?? now,
     updated_at: now,
   }
